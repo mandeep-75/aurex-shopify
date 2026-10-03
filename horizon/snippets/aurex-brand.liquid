@@ -1,33 +1,92 @@
 {%- doc -%}
-  AUREX brand layer: brand typeface loading plus the global design stylesheet.
+  AUREX brand layer: brand typeface faces plus the global design stylesheet.
 
   Rendered from `layout/theme.liquid` AFTER `snippets/theme-styles-variables` and
   `snippets/color-palette`, so the overrides in `assets/aurex.css` win the cascade
   against every token the theme emits. Rendering it earlier would silently lose to the
   theme's own `:root` declarations.
 
-  Font faces are loaded here rather than through the theme `font_picker` settings
-  because Shopify's font library does not include them. The four `font_picker`
-  settings remain the declared fallback stack, so a CDN failure degrades to the
-  merchant's chosen theme font instead of breaking layout.
+  Faces are self-hosted in `assets/` (prefixed `aurex-font-`) instead of being pulled
+  from Google Fonts, which serves them from the Shopify CDN, drops a render-blocking
+  third-party request, and keeps Theme Check's RemoteAsset rule clean.
+
+  The @font-face block is emitted inline here rather than from a `.css` asset on
+  purpose: this theme has no precedent for `asset_url` inside a `.css` asset, and
+  Liquid is not guaranteed to render there, which would leave the `src:` URLs
+  unprocessed and 404 the fonts. Inline Liquid always renders.
+
+  Faces are declared rather than mapped to the theme `font_picker` settings because
+  Shopify's font library does not include them. The four `font_picker` settings remain
+  the declared fallback stack, so a failed font load degrades to the merchant's chosen
+  theme font instead of breaking layout.
 
   @example
   {%- render 'aurex-brand' -%}
 {%- enddoc -%}
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link
-  rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@200;300;400;500;700&family=Inter+Tight:wght@300;400;500&family=Space+Mono:wght@400;700&family=Permanent+Marker&display=swap"
-  media="print"
-  onload="this.media='all'"
->
-<noscript>
-  <link
-    rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@200;300;400;500;700&family=Inter+Tight:wght@300;400;500&family=Space+Mono:wght@400;700&family=Permanent+Marker&display=swap"
-  >
-</noscript>
+{%- comment -%}
+  Space Grotesk and Inter Tight are variable fonts: one file covers the whole weight
+  range, so they are declared with a font-weight range rather than per weight. Space
+  Mono and Permanent Marker are static faces. Latin subset only. All four families are
+  SIL Open Font License 1.1, which permits self-hosting.
+{%- endcomment -%}
+
+{%- liquid
+  assign grotesk = 'aurex-font-space-grotesk-var.woff2' | asset_url
+  assign inter_tight = 'aurex-font-inter-tight-var.woff2' | asset_url
+  assign mono_regular = 'aurex-font-space-mono-400.woff2' | asset_url
+  assign mono_bold = 'aurex-font-space-mono-700.woff2' | asset_url
+  assign marker = 'aurex-font-permanent-marker-400.woff2' | asset_url
+-%}
+
+{%- comment -%}
+  Preload only the two faces used above the fold. Preloading all five would compete
+  with the stylesheet for bandwidth. Uses the same preload_tag filter as
+  snippets/fonts.liquid.
+{%- endcomment -%}
+{{- grotesk | preload_tag: as: 'font', type: 'font/woff2', fetchpriority: 'low' -}}
+{{- inter_tight | preload_tag: as: 'font', type: 'font/woff2', fetchpriority: 'low' -}}
+
+<style>
+  @font-face {
+    font-family: 'Space Grotesk';
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+    src: url('{{ grotesk }}') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 300 500;
+    font-display: swap;
+    src: url('{{ inter_tight }}') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Space Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('{{ mono_regular }}') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Space Mono';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('{{ mono_bold }}') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Permanent Marker';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('{{ marker }}') format('woff2');
+  }
+</style>
 
 {{ 'aurex.css' | asset_url | stylesheet_tag }}

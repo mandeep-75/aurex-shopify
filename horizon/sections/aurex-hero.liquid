@@ -39,6 +39,15 @@
           fetchpriority: 'high',
           alt: section.settings.image.alt | default: wordmark
       }}
+    {%- else -%}
+      {%- comment -%}
+        Placeholder plate, shown only while no photograph is selected. It gives the
+        white wordmark bright, mid and dark regions to prove legibility at any
+        "Image darkening" value. Delete this branch once real art is in place.
+        `aria-hidden` because it stands in for a photo that does not exist yet and
+        the wordmark already carries the meaning.
+      {%- endcomment -%}
+      <div class="aurex-hero__placeholder" aria-hidden="true"></div>
     {%- endif -%}
   </div>
 
@@ -65,6 +74,17 @@
 <style>
   #shopify-section-{{ section.id }} .aurex-hero__media {
     opacity: {{ overlay_opacity }};
+  }
+
+  /* Placeholder plate. Referenced from the .liquid file, not from aurex.css, so
+     the asset_url is guaranteed to render. */
+  #shopify-section-{{ section.id }} .aurex-hero__placeholder {
+    width: 100%;
+    height: 100%;
+    background-color: var(--aurex-black);
+    background-image: url('{{ 'aurex-hero-placeholder.svg' | asset_url }}');
+    background-size: cover;
+    background-position: center;
   }
 </style>
 

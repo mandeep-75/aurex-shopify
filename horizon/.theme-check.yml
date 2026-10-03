@@ -1,0 +1,34 @@
+# Theme Check configuration
+# Docs: https://shopify.dev/docs/storefronts/themes/tools/theme-check/configuration
+#
+# Only findings in Shopify-authored Horizon code are listed here. Everything
+# under assets/aurex*, snippets/aurex-*, sections/aurex-* and the sections and
+# templates this project rewrote are expected to pass with zero offenses.
+
+# Vendor finding, left as shipped.
+#
+# header.liquid declares 42 settings against a maximum of 40. The only ways to
+# clear it are to delete settings or split the section in two, and both break
+# saved merchant configuration: AGENTS.md requires preserving setting IDs,
+# types, option values and meaning so existing saved data keeps applying, and
+# header.liquid is composed into header-group.json as a single section.
+# Restructuring vendor code to satisfy a count would be a regression.
+ExcessiveSettingsCount:
+  ignore:
+    - sections/header.liquid
+
+# False positives, verified against the source.
+#
+# Theme Check reports these five divider.liquid doc params as unused, but every
+# one is read in the file:
+#   settings.alignment_horizontal -> line 22 (--divider-justify-content)
+#   settings.divider_color        -> line 23 (--color-border)
+#   settings.thickness            -> line 33 (--divider-border-thickness)
+#   settings.corner_radius        -> line 35 (--divider-border-rounded)
+#   settings.width_percent        -> line 37 (--divider-flex-basis)
+#
+# Deleting the docs to silence the linter would remove accurate documentation,
+# so the finding is acknowledged instead.
+UnusedDocParam:
+  ignore:
+    - snippets/divider.liquid

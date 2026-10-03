@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Hero image placeholder">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c1c1c"/>
+      <stop offset="55%" stop-color="#0d0d0d"/>
+      <stop offset="100%" stop-color="#171717"/>
+    </linearGradient>
+
+    <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="14" stroke="#ffffff" stroke-opacity="0.045" stroke-width="3"/>
+    </pattern>
+
+    <!-- Soft tonal masses. These are the point of the placeholder: they give the
+         white wordmark bright, mid and dark regions to prove it stays readable
+         at any "Image darkening" value. -->
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="70"/>
+    </filter>
+    <filter id="softer" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="130"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#base)"/>
+
+  <!-- Bright pass, upper left: the hardest case for white type. -->
+  <ellipse cx="330" cy="185" rx="380" ry="250" fill="#f2f2f2" fill-opacity="0.62" filter="url(#soft)"/>
+  <!-- Mid pass, right edge. -->
+  <ellipse cx="1390" cy="330" rx="330" ry="330" fill="#cfcfcf" fill-opacity="0.34" filter="url(#soft)"/>
+  <!-- Broad low pass behind the wordmark baseline. -->
+  <ellipse cx="820" cy="880" rx="720" ry="300" fill="#8a8a8a" fill-opacity="0.22" filter="url(#softer)"/>
+  <!-- Deep pass so the darkest corner is represented too. -->
+  <ellipse cx="120" cy="820" rx="420" ry="240" fill="#000000" fill-opacity="0.55" filter="url(#soft)"/>
+
+  <rect width="1600" height="900" fill="url(#hatch)"/>
+
+  <!-- Crop marks, so the safe area is visible. -->
+  <g stroke="#ffffff" stroke-opacity="0.30" stroke-width="2">
+    <path d="M40 40 h64 M40 40 v64" fill="none"/>
+    <path d="M1560 40 h-64 M1560 40 v64" fill="none"/>
+    <path d="M40 860 h64 M40 860 v-64" fill="none"/>
+    <path d="M1560 860 h-64 M1560 860 v-64" fill="none"/>
+  </g>
+
+  <g text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <text x="800" y="424" fill="#ffffff" fill-opacity="0.92" font-size="34" letter-spacing="14">AUREX</text>
+    <text x="800" y="472" fill="#ffffff" fill-opacity="0.55" font-size="19" letter-spacing="9">HERO IMAGE PLACEHOLDER</text>
+    <text x="800" y="516" fill="#ffffff" fill-opacity="0.34" font-size="15" letter-spacing="5">1600 x 900 &#183; SET IN HERO SECTION</text>
+  </g>
+
+  <rect x="1" y="1" width="1598" height="898" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+</svg>

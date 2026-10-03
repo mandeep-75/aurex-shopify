@@ -13,11 +13,13 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. Brand fonts
-   Shopify's font_picker library cannot express these faces, so they are
-   loaded here. The four theme font_picker settings remain the declared
-   fallback stack (--font-body--family etc.), so a font CDN failure degrades
-   to Inter rather than breaking layout.
+   1. Design tokens
+   The @font-face rules for these faces are NOT here — they are emitted
+   inline by snippets/aurex-brand.liquid, because Liquid is not guaranteed to
+   render asset_url inside a .css file. Only the font *stacks* live here.
+   The four theme font_picker settings remain the declared fallback stack
+   (--font-body--family etc.), so a font CDN failure degrades to Inter
+   rather than breaking layout.
    -------------------------------------------------------------------------- */
 :root {
   --aurex-sans: 'Space Grotesk', var(--font-body--family);
@@ -865,9 +867,14 @@ cart-drawer,
   box-shadow: none !important;
 }
 
-cart-drawer .cart-drawer__heading,
-.cart-drawer__title,
-.cart-title {
+/* Verified against snippets/cart-drawer.liquid, snippets/cart-products.liquid,
+   snippets/cart-summary.liquid and blocks/_cart-title.liquid. The earlier
+   names here (.cart-drawer__heading, .cart-line__price, .cart-total__price,
+   .cart-subtotal__amount, .cart-checkout-button, .quantity-input) were
+   invented and matched nothing, which is why the drawer shipped unthemed. */
+cart-drawer .cart-title,
+.cart-title,
+.theme-drawer__title {
   font-family: var(--aurex-sans);
   font-weight: 300;
   letter-spacing: var(--aurex-track-display);
@@ -875,46 +882,51 @@ cart-drawer .cart-drawer__heading,
   color: var(--aurex-white);
 }
 
-.cart-drawer__footer,
 .cart-summary,
-.cart-items {
+.cart-items,
+.cart-totals {
   background: transparent !important;
 }
 
 .cart-line,
-.cart-items-component {
+.cart-items-component,
+.cart-items__details {
   border-bottom: 1px solid var(--aurex-hairline) !important;
 }
 
-.cart-line__title,
-.cart-line-item__title {
+.cart-items__title,
+.cart-items__title-row {
   font-family: var(--aurex-sans) !important;
   font-size: 0.75rem !important;
   letter-spacing: var(--aurex-track-nav) !important;
   text-transform: uppercase;
 }
 
-.cart-line__price,
-.cart-total__price,
-.cart-subtotal__amount {
+.cart-items__price,
+.cart-items__price-unit,
+.cart-totals__total-value,
+.cart-totals__original-value {
   font-family: var(--aurex-mono) !important;
   font-size: 0.75rem !important;
   letter-spacing: 0.08em !important;
 }
 
-.quantity-selector,
-.quantity-input {
+/* The quantity <input> carries no class of its own, so it is targeted
+   structurally rather than via a .quantity-input hook that never existed. */
+.quantity-selector {
   border-radius: 0 !important;
   border: 1px solid var(--aurex-hairline) !important;
   background: transparent !important;
 }
 
-.quantity-input {
+.quantity-selector input[type='number'] {
   color: var(--aurex-white) !important;
+  background: transparent !important;
+  border-radius: 0 !important;
 }
 
-.cart-drawer__checkout,
-.cart-checkout-button {
+.cart__checkout-button,
+.cart-totals__item .button {
   background: var(--aurex-white) !important;
   color: var(--aurex-black) !important;
   border-radius: 0 !important;
@@ -930,8 +942,10 @@ predictive-search {
   color: var(--aurex-white) !important;
 }
 
-.predictive-search__input,
-.search-modal__input {
+/* Verified in snippets/search-modal.liquid: the field class is .search-input.
+   .predictive-search__input and .search-modal__input matched nothing. */
+.search-input,
+.search-page-input {
   background: transparent !important;
   border: 0 !important;
   border-bottom: 1px solid var(--aurex-hairline) !important;
@@ -939,6 +953,10 @@ predictive-search {
   color: var(--aurex-white) !important;
   font-family: var(--aurex-sans);
   letter-spacing: 0.04em;
+}
+
+.search-input::placeholder {
+  color: var(--aurex-muted) !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -1027,14 +1045,16 @@ predictive-search {
 }
 
 /* --------------------------------------------------------------------------
-   19. Focus visibility — never remove, restyle
+   18. Focus visibility — never remove, restyle
    -------------------------------------------------------------------------- */
 :focus-visible {
   outline: 1px solid var(--aurex-white);
   outline-offset: 3px;
 }
 
-/* Visually hidden helper (labels, live regions). */
+/* --------------------------------------------------------------------------
+   19. Visually hidden — labels and live regions
+   -------------------------------------------------------------------------- */
 .aurex-sr-only {
   position: absolute;
   width: 1px;
