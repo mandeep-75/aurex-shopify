@@ -1,0 +1,141 @@
+{% comment %}
+  Section contract.
+  Full-bleed campaign hero: darkened photographic plate, an oversized brush-script
+  brand wordmark centred over it, and a single tracked call to action.
+
+  Replaces the stock `hero` section because the reference layout needs a
+  hand-painted wordmark as the dominant element, which the theme's `text` block
+  cannot express (its `font` setting only offers the four theme font slots).
+
+  The plate image is merchant-selectable and rendered eagerly at high fetch
+  priority because it is the LCP element on the home page.
+
+  @example
+  <!-- Home page top of stack, directly under the transparent header -->
+  {% section 'aurex-hero' %}
+{% endcomment %}
+
+{%- liquid
+  assign overlay_opacity = section.settings.overlay_opacity | divided_by: 100.0
+  assign wordmark = section.settings.wordmark | strip
+  if wordmark == blank
+    assign wordmark = shop.name
+  endif
+-%}
+
+<div
+  class="aurex-hero"
+  style="min-height: {{ section.settings.min_height }}svh;"
+>
+  <div class="aurex-hero__media" data-parallax>
+    {%- if section.settings.image != blank -%}
+      {{
+        section.settings.image
+        | image_url: width: 3000
+        | image_tag:
+          widths: '750, 1100, 1500, 2000, 3000',
+          sizes: '100vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          alt: section.settings.image.alt | default: wordmark
+      }}
+    {%- endif -%}
+  </div>
+
+  <div class="aurex-hero__inner">
+    {%- if section.settings.show_wordmark -%}
+      <h1 class="aurex-hero__wordmark">{{ wordmark | escape }}</h1>
+    {%- endif -%}
+
+    {%- if section.settings.subheading != blank -%}
+      <p class="aurex-eyebrow">{{ section.settings.subheading | escape }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.cta_label != blank -%}
+      <a
+        class="aurex-hero__cta"
+        href="{{ section.settings.cta_link | default: routes.all_products_collection_url }}"
+      >
+        {{ section.settings.cta_label | escape }}
+      </a>
+    {%- endif -%}
+  </div>
+</div>
+
+<style>
+  #shopify-section-{{ section.id }} .aurex-hero__media {
+    opacity: {{ overlay_opacity }};
+  }
+</style>
+
+{% schema %}
+{
+  "name": "t:names.aurex_hero",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "t:settings.aurex_hero_overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 55,
+      "info": "t:settings.aurex_hero_overlay_opacity_info"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "t:settings.height",
+      "min": 50,
+      "max": 100,
+      "step": 1,
+      "unit": "svh",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "t:content.aurex_hero_content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wordmark",
+      "label": "t:settings.aurex_hero_show_wordmark",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "wordmark",
+      "label": "t:settings.aurex_hero_wordmark",
+      "info": "t:settings.aurex_hero_wordmark_info"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:settings.aurex_hero_subheading"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:settings.aurex_hero_cta_label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "t:settings.aurex_hero_cta_link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.aurex_hero"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,127 @@
+{% comment %}
+  Section contract.
+  Two-column editorial spread: centred copy on solid black at one half, a
+  single full-bleed photograph filling the other half edge to edge.
+
+  Exists because the reference layout needs the image to bleed to the section
+  edge with no card, border or padding around it, and the text optically
+  centred in its half. `sections/media-with-content` wraps its media and adds
+  background treatments that this layout does not want.
+
+  Text side reverses with the `media_position` setting so the copy can lead.
+
+  @example
+  <!-- INSTANT CLASSICS block on the home page -->
+  {% section 'aurex-editorial' %}
+{% endcomment %}
+
+<div
+  class="aurex-editorial{% if section.settings.media_position == 'left' %} aurex-editorial--media-left{% endif %}"
+>
+  <div class="aurex-editorial__text">
+    {%- if section.settings.label != blank -%}
+      <p class="aurex-editorial__label">{{ section.settings.label | escape }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.heading != blank -%}
+      <h2 class="aurex-editorial__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    {%- if section.settings.body != blank -%}
+      <div class="aurex-editorial__body rte">
+        {{ section.settings.body }}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.cta_label != blank -%}
+      <a
+        class="aurex-editorial__cta"
+        href="{{ section.settings.cta_link | default: routes.all_products_collection_url }}"
+      >
+        {{ section.settings.cta_label | escape }}
+      </a>
+    {%- endif -%}
+  </div>
+
+  <div class="aurex-editorial__media">
+    {%- if section.settings.image != blank -%}
+      {{
+        section.settings.image
+        | image_url: width: 2000
+        | image_tag:
+          widths: '750, 1100, 1500, 2000',
+          sizes: '(min-width: 990px) 50vw, 100vw',
+          loading: 'lazy',
+          alt: section.settings.image.alt | default: section.settings.heading
+      }}
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:names.aurex_editorial",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "t:settings.aurex_editorial_media_position",
+      "options": [
+        {
+          "value": "right",
+          "label": "t:options.direction_end"
+        },
+        {
+          "value": "left",
+          "label": "t:options.direction_start"
+        }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "header",
+      "content": "t:content.aurex_editorial_copy"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:settings.label",
+      "default": "Instant classics"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Meet the essentials of a better wardrobe"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "t:settings.body",
+      "default": "<p>Designed in styles and tones that endure the passing of time and the passing of fickle trends.</p><p>Built for longevity and rooted in practicality, these pieces accompany you through every journey — whether close to home or around the world.</p>"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:settings.aurex_editorial_cta_label",
+      "default": "Shop the collection"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "t:settings.aurex_editorial_cta_link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.aurex_editorial"
+    }
+  ]
+}
+{% endschema %}

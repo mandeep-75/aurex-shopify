@@ -1,0 +1,33 @@
+{%- doc -%}
+  AUREX brand layer: brand typeface loading plus the global design stylesheet.
+
+  Rendered from `layout/theme.liquid` AFTER `snippets/theme-styles-variables` and
+  `snippets/color-palette`, so the overrides in `assets/aurex.css` win the cascade
+  against every token the theme emits. Rendering it earlier would silently lose to the
+  theme's own `:root` declarations.
+
+  Font faces are loaded here rather than through the theme `font_picker` settings
+  because Shopify's font library does not include them. The four `font_picker`
+  settings remain the declared fallback stack, so a CDN failure degrades to the
+  merchant's chosen theme font instead of breaking layout.
+
+  @example
+  {%- render 'aurex-brand' -%}
+{%- enddoc -%}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@200;300;400;500;700&family=Inter+Tight:wght@300;400;500&family=Space+Mono:wght@400;700&family=Permanent+Marker&display=swap"
+  media="print"
+  onload="this.media='all'"
+>
+<noscript>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@200;300;400;500;700&family=Inter+Tight:wght@300;400;500&family=Space+Mono:wght@400;700&family=Permanent+Marker&display=swap"
+  >
+</noscript>
+
+{{ 'aurex.css' | asset_url | stylesheet_tag }}

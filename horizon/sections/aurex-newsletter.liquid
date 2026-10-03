@@ -1,0 +1,125 @@
+{% comment %}
+  Section contract.
+  Minimal email capture: one oversized placeholder, an arrow submit control, and a
+  single hairline rule. No box, no button chrome, no second column.
+
+  Posts through Shopify's standard `customer` form, so subscriptions land in the
+  store's email marketing exactly as the theme's own `email-signup` block does.
+
+  The form is progressively enhanced by the platform: it submits normally without
+  JavaScript and falls back to the standard contact view on error.
+
+  @example
+  <!-- Footer-area signup on the home page -->
+  {% section 'aurex-newsletter' %}
+{% endcomment %}
+
+<div class="aurex-newsletter">
+  {%- if section.settings.heading != blank -%}
+    <h2 class="visually-hidden">{{ section.settings.heading | escape }}</h2>
+  {%- endif -%}
+
+  {%- form 'customer', class: 'aurex-newsletter__form' -%}
+    <label class="aurex-sr-only" for="AurexEmail-{{ section.id }}">
+      {{ section.settings.heading | default: 'Email address' | escape }}
+    </label>
+
+    <input
+      id="AurexEmail-{{ section.id }}"
+      class="aurex-newsletter__input"
+      type="email"
+      name="contact[email]"
+      value="{{ form.email }}"
+      placeholder="{{ section.settings.placeholder | escape }}"
+      autocomplete="email"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      {% if form.errors and form.id == blank -%}
+        autofocus
+        aria-invalid="true"
+        aria-describedby="AurexNewsletter__status-{{ section.id }}"
+      {% elsif form.posted_successfully? and form.id == blank -%}
+        aria-describedby="AurexNewsletter__status-{{ section.id }}"
+      {% endif %}
+      required
+    >
+
+    <button
+      class="aurex-newsletter__submit"
+      type="submit"
+      aria-label="{{ section.settings.submit_label | escape }}"
+    >
+      <span aria-hidden="true">&rarr;</span>
+    </button>
+
+    {%- comment -%}
+      Form status must render inside the {% form %} scope, matching the native
+      email-signup block contract.
+    {%- endcomment -%}
+    {%- if form.posted_successfully? and form.id == blank -%}
+      <p
+        id="AurexNewsletter__status-{{ section.id }}"
+        class="aurex-newsletter__note"
+        role="status"
+        tabindex="-1"
+      >
+        {{ section.settings.success_message | escape }}
+      </p>
+    {%- elsif form.errors and form.id == blank -%}
+      <p
+        id="AurexNewsletter__status-{{ section.id }}"
+        class="aurex-newsletter__note"
+        tabindex="-1"
+      >
+        {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+      </p>
+    {%- elsif section.settings.note != blank -%}
+      <p class="aurex-newsletter__note">{{ section.settings.note | escape }}</p>
+    {%- endif -%}
+  {% endform %}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.aurex_newsletter",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.aurex_newsletter_heading",
+      "default": "Email address"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "t:settings.aurex_newsletter_placeholder",
+      "default": "Email address"
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "t:settings.aurex_newsletter_submit_label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "t:settings.aurex_newsletter_note",
+      "default": "Studio drops, restocks and nothing else."
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "t:settings.aurex_newsletter_success",
+      "default": "Thank you. You are on the list."
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.aurex_newsletter"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,7 @@
+qa/venv/
+qa/shots/
+qa/.auth/
+*.png
+.DS_Store
+horizon/.aurex/__pycache__/
+horizon/.aurex/*.pyc

@@ -1,0 +1,1089 @@
+/* ==========================================================================
+   AUREX — dark streetwear design layer
+   --------------------------------------------------------------------------
+   Loaded AFTER snippets/theme-styles-variables and snippets/color-palette
+   (see layout/theme.liquid) so it wins the cascade against every theme token.
+
+   Contract notes (theme AGENTS.md):
+   - This is an asset stylesheet: loaded explicitly, outside {% stylesheet %}
+     subsetting. Correct place for global foundations and overrides.
+   - Overrides only presentation. No structural markup is added or removed,
+     so section rendering / hydration contracts and all merchant settings
+     continue to work unchanged.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Brand fonts
+   Shopify's font_picker library cannot express these faces, so they are
+   loaded here. The four theme font_picker settings remain the declared
+   fallback stack (--font-body--family etc.), so a font CDN failure degrades
+   to Inter rather than breaking layout.
+   -------------------------------------------------------------------------- */
+:root {
+  --aurex-sans: 'Space Grotesk', var(--font-body--family);
+  --aurex-body: 'Inter Tight', var(--font-body--family);
+  --aurex-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --aurex-brush: 'Permanent Marker', var(--font-heading--family);
+
+  /* Palette — pure black stage, white type, one muted grey for secondary */
+  --aurex-black: #000000;
+  --aurex-white: #ffffff;
+  --aurex-muted: #8c8c8c;
+  --aurex-dim: #6a6a6a;
+  --aurex-hairline: rgb(255 255 255 / 0.14);
+  --aurex-hairline-strong: rgb(255 255 255 / 0.28);
+
+  /* Tracking scale. The theme only exposes 3 discrete letter-spacing steps;
+     the design needs finer control, so the scale is defined here. */
+  --aurex-track-nav: 0.16em;
+  --aurex-track-label: 0.2em;
+  --aurex-track-display: 0.06em;
+  --aurex-track-body: 0.02em;
+
+  /* Rhythm */
+  --aurex-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --aurex-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --aurex-dur: 0.3s;
+
+  /* Spacing scale */
+  --aurex-space-xs: 0.5rem;
+  --aurex-space-sm: 0.75rem;
+  --aurex-space-md: 1rem;
+  --aurex-space-lg: 1.5rem;
+  --aurex-space-xl: 2.5rem;
+  --aurex-space-2xl: 4rem;
+  --aurex-space-3xl: 6rem;
+
+  /* Slim header height. Declared at :root, not on #header-group, because the
+     hero uses it for top padding and the hero is NOT a header descendant. */
+  --aurex-header-h: 53px;
+
+  /* Square everything by default; individual components opt back in if needed */
+  --style-border-radius-xs: 0px;
+  --style-border-radius-sm: 0px;
+  --style-border-radius-md: 0px;
+  --style-border-radius-lg: 0px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Global surface
+   -------------------------------------------------------------------------- */
+html {
+  background-color: var(--aurex-black);
+}
+
+body {
+  background-color: var(--aurex-black);
+  color: var(--aurex-white);
+  font-family: var(--aurex-body);
+  letter-spacing: var(--aurex-track-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--aurex-white);
+  color: var(--aurex-black);
+}
+
+/* Kill every shadow the theme emits — the design language is flat. */
+[class*='shadow'],
+.shopify-account::part(dialog),
+dialog {
+  box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Typography primitives
+   -------------------------------------------------------------------------- */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-heading,
+[class*='type-heading'] {
+  font-family: var(--aurex-sans);
+  font-weight: 300;
+  letter-spacing: var(--aurex-track-display);
+  text-transform: none;
+  line-height: 1.04;
+  color: var(--aurex-white);
+}
+
+p,
+.rte,
+.paragraph {
+  font-family: var(--aurex-body);
+  font-weight: 300;
+}
+
+/* Small uppercase utility used for nav, labels, prices and meta.
+   Applied as a class so it can be opted into from templates. */
+.aurex-eyebrow {
+  font-family: var(--aurex-sans);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: var(--aurex-track-label);
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--aurex-white);
+}
+
+.aurex-mono {
+  font-family: var(--aurex-mono) !important;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.08em !important;
+  font-weight: 400 !important;
+}
+
+.aurex-muted {
+  color: var(--aurex-muted) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Buttons — square, flat, high contrast
+   -------------------------------------------------------------------------- */
+.button,
+.button-custom,
+.button-secondary,
+button,
+input[type='submit'] {
+  border-radius: 0 !important;
+  font-family: var(--aurex-sans);
+  font-weight: 400;
+  letter-spacing: var(--aurex-track-label);
+  text-transform: uppercase;
+  transition:
+    background-color 0.25s var(--aurex-ease),
+    color 0.25s var(--aurex-ease),
+    border-color 0.25s var(--aurex-ease),
+    opacity 0.25s var(--aurex-ease);
+}
+
+/* Primary reads as a solid white block on black. */
+.button--primary,
+.button-custom {
+  background: var(--aurex-white) !important;
+  color: var(--aurex-black) !important;
+  border: 1px solid var(--aurex-white) !important;
+}
+
+.button--primary:hover,
+.button-custom:hover {
+  background: transparent !important;
+  color: var(--aurex-white) !important;
+}
+
+/* Secondary / outline. */
+.button--secondary,
+.button-secondary {
+  background: transparent !important;
+  color: var(--aurex-white) !important;
+  border: 1px solid var(--aurex-hairline-strong) !important;
+}
+
+.button--secondary:hover,
+.button-secondary:hover {
+  background: var(--aurex-white) !important;
+  color: var(--aurex-black) !important;
+}
+
+/* Disabled / sold-out states stay legible rather than ghosting out. */
+.button[disabled],
+.button--secondary[disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   5. Header — slim, tracked, transparent over the hero
+   -------------------------------------------------------------------------- */
+#header-group {
+  --aurex-header-h: 53px;
+}
+
+#header-group .header {
+  min-height: var(--aurex-header-h);
+  font-family: var(--aurex-sans);
+  background-color: var(--aurex-black);
+  border-bottom: 1px solid var(--aurex-hairline);
+}
+
+/* Transparent-over-hero variant: drop the plate and the rule entirely. */
+#header-group .header--transparent-home,
+#header-group [data-transparent-header] {
+  background-color: transparent;
+  border-bottom-color: transparent;
+}
+
+#header-group .header__menu-item,
+#header-group .header-actions,
+#header-group .header__link,
+#header-group summary,
+#header-group .header-search,
+#header-group .header-localization {
+  font-family: var(--aurex-sans);
+  font-size: 0.6875rem !important;
+  font-weight: 400 !important;
+  letter-spacing: var(--aurex-track-nav);
+  text-transform: uppercase;
+}
+
+/* Brand wordmark in the nav. When the merchant uploads no logo we render a
+   text lockup instead of an empty image box. */
+.aurex-wordmark {
+  font-family: var(--aurex-sans);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  text-indent: 0.42em;
+  color: var(--aurex-white);
+  white-space: nowrap;
+}
+
+#header-group .icon {
+  stroke-width: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Hero — full-bleed, cinematic, dominated by the brush wordmark
+   -------------------------------------------------------------------------- */
+.aurex-hero {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background-color: var(--aurex-black);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.aurex-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+/* Darkening layer so white type stays readable over any photograph. */
+.aurex-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: rgb(0 0 0 / 0.55);
+}
+
+.aurex-hero__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding-inline: var(--aurex-gutter);
+  padding-block: calc(var(--aurex-header-h) + 2rem) 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(1.5rem, 4vh, 3rem);
+}
+
+/* The oversized hand-painted wordmark. Scales with the viewport so it stays
+   dominant from 1440px through 1920px without a single breakpoint. */
+.aurex-hero__wordmark {
+  font-family: var(--aurex-brush);
+  font-size: clamp(3.5rem, 15vw, 15rem);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: var(--aurex-white);
+  margin: 0;
+  text-shadow: 0 2px 40px rgb(0 0 0 / 0.5);
+}
+
+.aurex-hero__cta {
+  font-family: var(--aurex-sans);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: var(--aurex-track-label);
+  text-transform: uppercase;
+  color: var(--aurex-white);
+  text-decoration: none;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--aurex-hairline-strong);
+  transition: border-color var(--aurex-dur) var(--aurex-ease);
+}
+
+.aurex-hero__cta:hover {
+  border-bottom-color: var(--aurex-white);
+}
+
+/* Gentle parallax. Transform-only, and disabled under reduced-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .aurex-hero__media {
+    will-change: transform;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Product grid — dense, edge-to-edge, image-dominant
+   -------------------------------------------------------------------------- */
+
+/* Flush to the viewport edges: no page gutter, columns touching. */
+.collection-wrapper--grid-full-width {
+  padding-inline: 0 !important;
+  max-width: none !important;
+}
+
+.product-grid {
+  gap: 0 var(--product-grid-gap-desktop, 0px) !important;
+  row-gap: 0 !important;
+}
+
+/* Explicit column counts so the layout is deliberate rather than an artifact
+   of auto-fill. 7 columns at reference width (1915px). */
+@media screen and (min-width: 1600px) {
+  .product-grid.product-grid--grid {
+    --product-grid-columns-desktop: repeat(7, minmax(0, 1fr));
+  }
+}
+
+@media screen and (min-width: 1200px) and (max-width: 1599.98px) {
+  .product-grid.product-grid--grid {
+    --product-grid-columns-desktop: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media screen and (min-width: 900px) and (max-width: 1199.98px) {
+  .product-grid.product-grid--grid {
+    --product-grid-columns-desktop: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media screen and (min-width: 600px) and (max-width: 899.98px) {
+  .product-grid.product-grid--grid {
+    --product-grid-columns-desktop: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 599.98px) {
+  .product-grid.product-grid--grid,
+  .product-grid.product-grid--list {
+    --product-grid-columns-desktop: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Cards: no container chrome whatsoever. */
+.product-card {
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+/* Media frame — consistent tall editorial proportion, edge to edge. */
+.product-card .product-media,
+.product-grid__item .product-media {
+  border-radius: 0 !important;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background-color: #0a0a0a;
+}
+
+.product-card .product-media img,
+.product-card .product-media .media,
+.product-grid__item .product-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform var(--aurex-dur) var(--aurex-ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .product-card:hover .product-media img,
+  .product-card:focus-within .product-media img {
+    transform: scale(1.04);
+  }
+}
+
+/* Product info: compact, tracked, left aligned, on black. */
+.product-card__content {
+  padding: 0.875rem 0.75rem 1.5rem !important;
+  gap: 0.25rem !important;
+  border-radius: 0 !important;
+}
+
+.product-card__title,
+.product-card .product-title {
+  font-family: var(--aurex-sans) !important;
+  font-size: 0.6875rem !important;
+  font-weight: 400 !important;
+  letter-spacing: var(--aurex-track-nav) !important;
+  text-transform: uppercase;
+  line-height: 1.5 !important;
+  color: var(--aurex-white) !important;
+  margin: 0 !important;
+}
+
+.product-card .price,
+.product-card .price--on-sale {
+  font-family: var(--aurex-mono) !important;
+  font-size: 0.6875rem !important;
+  letter-spacing: 0.08em !important;
+  color: var(--aurex-white) !important;
+  margin: 0 !important;
+}
+
+.product-card .compare-at-price {
+  font-family: var(--aurex-mono) !important;
+  font-size: 0.6875rem !important;
+  color: var(--aurex-dim) !important;
+  text-decoration-line: line-through !important;
+  margin: 0 !important;
+}
+
+.product-card .price__regular,
+.product-card .price__sale {
+  color: inherit;
+}
+
+/* Quick add / view buttons stay out of the way until hover. */
+.product-card .quick-add-button,
+.product-card .card__action {
+  border-radius: 0 !important;
+  font-family: var(--aurex-sans);
+  font-size: 0.625rem;
+  letter-spacing: var(--aurex-track-nav);
+  text-transform: uppercase;
+  background: var(--aurex-white);
+  color: var(--aurex-black);
+}
+
+/* --------------------------------------------------------------------------
+   8. Badges — tiny, square, upper-left
+   -------------------------------------------------------------------------- */
+.product-badges {
+  --badge-inset: 0.625rem;
+}
+
+.product-badges--top-right {
+  inset-inline-end: var(--badge-inset);
+}
+
+.product-badges--bottom-left {
+  inset-inline-start: var(--badge-inset);
+}
+
+.product-badges__badge {
+  --badge-font-size: 0.5625rem;
+  --badge-font-family: var(--aurex-sans);
+  --badge-text-transform: uppercase;
+  --badge-border-radius: 0px;
+  letter-spacing: 0.18em;
+  font-weight: 500;
+  line-height: 1;
+  padding-block: 0.3125rem;
+  padding-inline: 0.4375rem;
+  border: 1px solid transparent;
+}
+
+/* SOLD OUT is black-on-black by default, so it needs the hairline to read. */
+.color-custom-badge-sold-out .product-badges__badge {
+  border-color: var(--aurex-hairline-strong);
+}
+
+/* --------------------------------------------------------------------------
+   9. Catalog header — the tall black "Products" band
+   -------------------------------------------------------------------------- */
+.aurex-page-header {
+  background-color: var(--aurex-black);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 3.5rem 2rem;
+  min-height: 231px; /* 53px header + 231px ≈ 284px band → grid starts ~337px */
+}
+
+.aurex-page-header__title {
+  font-family: var(--aurex-sans);
+  font-size: clamp(2.25rem, 5.5vw, 4.5rem);
+  font-weight: 200;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--aurex-white);
+  margin: 0;
+}
+
+.aurex-page-header__sub {
+  margin-top: 1.25rem;
+  text-align: center;
+  font-family: var(--aurex-sans);
+  font-size: 0.6875rem;
+  letter-spacing: var(--aurex-track-label);
+  text-transform: uppercase;
+  color: var(--aurex-muted);
+}
+
+/* --------------------------------------------------------------------------
+   10. Toolbar — filters left, count/sort/density right, hairline separated
+   -------------------------------------------------------------------------- */
+.facets--horizontal {
+  border-bottom: 1px solid var(--aurex-hairline);
+  padding-block: 1rem !important;
+  font-family: var(--aurex-sans);
+}
+
+.facets--filters,
+.facets--sort,
+.products-count-wrapper,
+.facets--grid-density {
+  font-family: var(--aurex-sans) !important;
+  font-size: 0.6875rem !important;
+  letter-spacing: var(--aurex-track-nav) !important;
+  text-transform: uppercase;
+  color: var(--aurex-white) !important;
+}
+
+.facets__label,
+.facets--filters-title {
+  font-size: 0.6875rem !important;
+  letter-spacing: var(--aurex-track-nav) !important;
+  text-transform: uppercase;
+  color: var(--aurex-muted) !important;
+}
+
+select,
+.facets__summary,
+summary {
+  border-radius: 0 !important;
+}
+
+select option {
+  background-color: var(--aurex-black);
+  color: var(--aurex-white);
+}
+
+/* Hairline chips for active filters. */
+.facets__pill,
+.facets__remove {
+  border-radius: 0 !important;
+  border: 1px solid var(--aurex-hairline) !important;
+  background: transparent !important;
+  color: var(--aurex-white) !important;
+  font-size: 0.625rem !important;
+  letter-spacing: var(--aurex-track-nav);
+  text-transform: uppercase;
+}
+
+/* Filter dropdown panels. */
+.facets__panel,
+.floating-panel,
+.floating-panel-component {
+  background-color: #0a0a0a !important;
+  border: 1px solid var(--aurex-hairline) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--aurex-white) !important;
+}
+
+input[type='checkbox'] {
+  border-radius: 0 !important;
+  accent-color: var(--aurex-white);
+}
+
+/* --------------------------------------------------------------------------
+   11. Editorial split — INSTANT CLASSICS
+   -------------------------------------------------------------------------- */
+.aurex-editorial {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background-color: var(--aurex-black);
+  width: 100%;
+}
+
+.aurex-editorial__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 2rem;
+  padding: clamp(4rem, 10vw, 9rem) var(--aurex-gutter);
+}
+
+.aurex-editorial__label {
+  font-family: var(--aurex-sans);
+  font-size: 0.6875rem;
+  letter-spacing: var(--aurex-track-label);
+  text-transform: uppercase;
+  color: var(--aurex-muted);
+}
+
+.aurex-editorial__heading {
+  font-family: var(--aurex-sans);
+  font-size: clamp(1.75rem, 3.2vw, 3rem);
+  font-weight: 200;
+  letter-spacing: 0.05em;
+  line-height: 1.18;
+  color: var(--aurex-white);
+  margin: 0;
+  max-width: 18ch;
+}
+
+.aurex-editorial__body {
+  font-family: var(--aurex-body);
+  font-size: 0.9375rem;
+  font-weight: 300;
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+  color: var(--aurex-muted);
+  margin: 0;
+  max-width: 42ch;
+}
+
+.aurex-editorial__body p {
+  margin: 0 0 1.25em;
+}
+
+.aurex-editorial__cta {
+  font-family: var(--aurex-sans);
+  font-size: 0.75rem;
+  letter-spacing: var(--aurex-track-label);
+  text-transform: uppercase;
+  color: var(--aurex-white);
+  text-decoration: none;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--aurex-hairline-strong);
+  transition: border-color var(--aurex-dur) var(--aurex-ease);
+}
+
+.aurex-editorial__cta:hover {
+  border-bottom-color: var(--aurex-white);
+}
+
+/* Image runs to the section edge — never boxed in a card. */
+.aurex-editorial__media {
+  position: relative;
+  overflow: hidden;
+  background-color: #0a0a0a;
+  min-height: 60svh;
+}
+
+.aurex-editorial__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media screen and (max-width: 989.98px) {
+  .aurex-editorial {
+    grid-template-columns: 1fr;
+  }
+
+  .aurex-editorial__media {
+    min-height: 70svh;
+    order: 2;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. Section rhythm — the empty black space is the design
+   -------------------------------------------------------------------------- */
+.section--page-width {
+  padding-inline: var(--aurex-gutter);
+}
+
+.aurex-band {
+  padding-block: clamp(4.5rem, 12vh, 9rem);
+}
+
+/* --------------------------------------------------------------------------
+   13. Newsletter — oversized label, arrow, single hairline
+   -------------------------------------------------------------------------- */
+.aurex-newsletter {
+  background-color: var(--aurex-black);
+  padding: clamp(4rem, 10vh, 8rem) var(--aurex-gutter) clamp(3rem, 7vh, 5rem);
+}
+
+.aurex-newsletter__form {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--aurex-hairline);
+  padding-bottom: 1.25rem;
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.aurex-newsletter__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--aurex-white) !important;
+  font-family: var(--aurex-sans) !important;
+  font-size: clamp(1.25rem, 3vw, 2.25rem) !important;
+  font-weight: 200 !important;
+  letter-spacing: 0.03em !important;
+  padding: 0 !important;
+}
+
+.aurex-newsletter__input::placeholder {
+  color: var(--aurex-dim) !important;
+}
+
+.aurex-newsletter__submit {
+  flex: 0 0 auto;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  color: var(--aurex-white) !important;
+  font-size: 1.25rem !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  transition: transform var(--aurex-dur) var(--aurex-ease);
+}
+
+.aurex-newsletter__submit:hover {
+  transform: translateX(4px);
+}
+
+.aurex-newsletter__note {
+  max-width: 46rem;
+  margin: 1.25rem auto 0;
+  font-family: var(--aurex-sans);
+  font-size: 0.6875rem;
+  letter-spacing: var(--aurex-track-nav);
+  text-transform: uppercase;
+  color: var(--aurex-muted);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   14. Footer — four columns, wide separation, lots of air
+   -------------------------------------------------------------------------- */
+#footer-group,
+.footer-group {
+  background-color: var(--aurex-black);
+}
+
+.footer,
+.footer-utilities {
+  background-color: var(--aurex-black) !important;
+  border-top: 1px solid var(--aurex-hairline);
+}
+
+/* Horizon renders column headings as .menu__heading__* (blocks/menu.liquid)
+   and links as .menu__item > a. Target those, not legacy footer class names. */
+.footer-content .menu__heading__default,
+.footer-content .menu__heading__accordion,
+.footer-utilities__text {
+  font-family: var(--aurex-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: var(--aurex-track-label);
+  text-transform: uppercase;
+  color: var(--aurex-white);
+  margin: 0 0 1.5rem;
+}
+
+.footer-content .menu__item a,
+.footer-utilities__text a,
+.footer-utilities__text {
+  font-family: var(--aurex-sans);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: var(--aurex-track-nav);
+  text-transform: uppercase;
+  color: var(--aurex-muted);
+  text-decoration: none;
+  transition: color var(--aurex-dur) var(--aurex-ease);
+}
+
+.footer-content .menu__item a:hover,
+.footer-utilities__text a:hover,
+.footer-utilities__text:focus-visible {
+  color: var(--aurex-white);
+}
+
+.footer-content .menu__item {
+  margin-block: 0;
+}
+
+.footer-content .menu__item + .menu__item {
+  margin-block-start: var(--aurex-space-xs);
+}
+
+.footer-content .list-unstyled {
+  margin: 0;
+  padding: 0;
+}
+
+.social-icons__wrapper,
+.social-icons__icon-wrapper {
+  gap: var(--aurex-space-xs);
+}
+
+.social-icons__icon,
+.social-icons__icon-label {
+  color: var(--aurex-muted);
+  transition: color var(--aurex-dur) var(--aurex-ease);
+}
+
+.social-icons__icon:hover,
+.social-icons__icon-wrapper:hover .social-icons__icon,
+.social-icons__icon:focus-visible {
+  color: var(--aurex-white);
+}
+
+.social-icons__icon .icon {
+  stroke-width: 1;
+}
+
+/* --------------------------------------------------------------------------
+   15. Cart drawer — slides in from the right
+   -------------------------------------------------------------------------- */
+#CartDrawer,
+cart-drawer,
+.shopify-account::part(dialog) {
+  background-color: var(--aurex-black) !important;
+  color: var(--aurex-white) !important;
+  border-left: 1px solid var(--aurex-hairline) !important;
+  box-shadow: none !important;
+}
+
+cart-drawer .cart-drawer__heading,
+.cart-drawer__title,
+.cart-title {
+  font-family: var(--aurex-sans);
+  font-weight: 300;
+  letter-spacing: var(--aurex-track-display);
+  text-transform: uppercase;
+  color: var(--aurex-white);
+}
+
+.cart-drawer__footer,
+.cart-summary,
+.cart-items {
+  background: transparent !important;
+}
+
+.cart-line,
+.cart-items-component {
+  border-bottom: 1px solid var(--aurex-hairline) !important;
+}
+
+.cart-line__title,
+.cart-line-item__title {
+  font-family: var(--aurex-sans) !important;
+  font-size: 0.75rem !important;
+  letter-spacing: var(--aurex-track-nav) !important;
+  text-transform: uppercase;
+}
+
+.cart-line__price,
+.cart-total__price,
+.cart-subtotal__amount {
+  font-family: var(--aurex-mono) !important;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.08em !important;
+}
+
+.quantity-selector,
+.quantity-input {
+  border-radius: 0 !important;
+  border: 1px solid var(--aurex-hairline) !important;
+  background: transparent !important;
+}
+
+.quantity-input {
+  color: var(--aurex-white) !important;
+}
+
+.cart-drawer__checkout,
+.cart-checkout-button {
+  background: var(--aurex-white) !important;
+  color: var(--aurex-black) !important;
+  border-radius: 0 !important;
+  border: 1px solid var(--aurex-white) !important;
+  width: 100%;
+}
+
+/* Search modal / predictive search. */
+#SearchModal,
+search-modal,
+predictive-search {
+  background-color: var(--aurex-black) !important;
+  color: var(--aurex-white) !important;
+}
+
+.predictive-search__input,
+.search-modal__input {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--aurex-hairline) !important;
+  border-radius: 0 !important;
+  color: var(--aurex-white) !important;
+  font-family: var(--aurex-sans);
+  letter-spacing: 0.04em;
+}
+
+/* --------------------------------------------------------------------------
+   16. Product detail page
+   -------------------------------------------------------------------------- */
+.product-information,
+.product__info {
+  background: transparent !important;
+}
+
+.product__title,
+.product-information__title {
+  font-family: var(--aurex-sans) !important;
+  font-weight: 300 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase;
+  color: var(--aurex-white) !important;
+}
+
+.product__price,
+.price--large {
+  font-family: var(--aurex-mono) !important;
+  letter-spacing: 0.08em !important;
+}
+
+.product__description,
+.product-information__description {
+  color: var(--aurex-muted) !important;
+  font-weight: 300;
+}
+
+.product-media,
+.product-media-container,
+.product-media-gallery {
+  background-color: #0a0a0a !important;
+  border-radius: 0 !important;
+}
+
+.product-media img {
+  object-fit: cover;
+}
+
+/* Variant swatches + size buttons: square, hairline. */
+.variant-picker,
+.variant-swatches,
+.swatch {
+  border-radius: 0 !important;
+}
+
+.variant-button,
+.variant-picker__option,
+.size-swatch {
+  border-radius: 0 !important;
+  font-family: var(--aurex-sans) !important;
+  letter-spacing: var(--aurex-track-nav) !important;
+  text-transform: uppercase;
+  border-color: var(--aurex-hairline) !important;
+  background: transparent !important;
+  color: var(--aurex-white) !important;
+}
+
+.variant-button[aria-pressed='true'],
+.variant-picker__option[aria-checked='true'],
+.size-swatch--selected {
+  background: var(--aurex-white) !important;
+  color: var(--aurex-black) !important;
+  border-color: var(--aurex-white) !important;
+}
+
+.divider,
+.product-divider {
+  border-top: 1px solid var(--aurex-hairline) !important;
+  background: transparent !important;
+}
+
+/* --------------------------------------------------------------------------
+   17. Marquee / dividers used as sparse accents
+   -------------------------------------------------------------------------- */
+.marquee {
+  background-color: var(--aurex-black);
+  font-family: var(--aurex-sans);
+  font-size: 0.6875rem;
+  letter-spacing: var(--aurex-track-label);
+  text-transform: uppercase;
+  color: var(--aurex-white);
+}
+
+/* --------------------------------------------------------------------------
+   18. Scroll reveal
+   Opt-in: add .aurex-reveal to a wrapper. Starts shifted and settles in.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .aurex-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.7s var(--aurex-ease),
+      transform 0.7s var(--aurex-ease);
+  }
+
+  .aurex-reveal.aurex-is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurex-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   19. Focus visibility — never remove, restyle
+   -------------------------------------------------------------------------- */
+:focus-visible {
+  outline: 1px solid var(--aurex-white);
+  outline-offset: 3px;
+}
+
+/* Visually hidden helper (labels, live regions). */
+.aurex-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   20. Forced light surfaces
+   Password page and cart/checkout surfaces opt back to a light plate so
+   form controls remain discoverable if the merchant leaves them light.
+   -------------------------------------------------------------------------- */
+.password,
+.password-footer {
+  background-color: var(--aurex-black);
+  color: var(--aurex-white);
+}
