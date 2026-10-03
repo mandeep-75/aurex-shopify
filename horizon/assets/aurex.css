@@ -163,6 +163,7 @@ input[type='submit'] {
 }
 
 /* Primary reads as a solid white block on black. */
+.button,
 .button--primary,
 .button-custom {
   background: var(--aurex-white) !important;
@@ -170,6 +171,7 @@ input[type='submit'] {
   border: 1px solid var(--aurex-white) !important;
 }
 
+.button:hover,
 .button--primary:hover,
 .button-custom:hover {
   background: transparent !important;
@@ -178,20 +180,23 @@ input[type='submit'] {
 
 /* Secondary / outline. */
 .button--secondary,
-.button-secondary {
+.button-secondary,
+.button-text {
   background: transparent !important;
   color: var(--aurex-white) !important;
   border: 1px solid var(--aurex-hairline-strong) !important;
 }
 
 .button--secondary:hover,
-.button-secondary:hover {
+.button-secondary:hover,
+.button-text:hover {
   background: var(--aurex-white) !important;
   color: var(--aurex-black) !important;
 }
 
 /* Disabled / sold-out states stay legible rather than ghosting out. */
 .button[disabled],
+.button-secondary[disabled],
 .button--secondary[disabled] {
   opacity: 0.35;
   cursor: not-allowed;
@@ -1019,41 +1024,6 @@ predictive-search {
   letter-spacing: var(--aurex-track-label);
   text-transform: uppercase;
   color: var(--aurex-white);
-}
-
-/* --------------------------------------------------------------------------
-   18. Scroll reveal
-   Opt-in: add .aurex-reveal to a wrapper. Starts shifted and settles in.
-   -------------------------------------------------------------------------- */
-@media (prefers-reduced-motion: no-preference) {
-  .aurex-reveal {
-    opacity: 0;
-    transform: translateY(18px);
-    transition:
-      opacity 0.7s var(--aurex-ease),
-      transform 0.7s var(--aurex-ease);
-  }
-
-  .aurex-reveal.aurex-is-visible {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aurex-reveal {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
 }
 
 /* --------------------------------------------------------------------------

@@ -107,7 +107,9 @@
       "foreground": "#ffffff",
       "color1": "#8c8c8c",
       "color2": "#2a2a2a"
-    }
+    },
+    "show_accelerated_checkout_buttons": true,
+    "currency_code_enabled_cart_total": true
   },
   "presets": {
     "Horizon": {

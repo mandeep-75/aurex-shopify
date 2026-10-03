@@ -25,7 +25,7 @@ def markup_classes():
         found |= set(re.findall(r'class="([^"]*)\{\{', text))
     out = set()
     for group in found:
-        for token in re.split(r"[\s{}\-\(\)\?':,]+", group):
+        for token in re.split(r"[\s{}(\)\?':,]+", group):
             token = token.strip()
             if token and not token.startswith("$") and "{{" not in token:
                 out.add(token)
