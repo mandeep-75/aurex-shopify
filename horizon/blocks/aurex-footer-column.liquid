@@ -1,0 +1,77 @@
+{%- doc -%}
+  One labelled column of links in the `aurex-footer` section.
+
+  Deliberately not `blocks/menu.liquid`: that block reads a store navigation
+  menu, so a column only exists once the merchant has built a menu. These links
+  are entered per block, so a column is editable the moment the section is added.
+
+  Emits nothing when it has neither a heading nor any links, so half-built
+  columns leave no gap in the footer.
+
+  @example
+  <!-- Footer column on the home page footer -->
+  {% content_for 'block', type: 'aurex-footer-column', id: 'shop' %}
+{%- enddoc -%}
+
+{%- comment -%}
+  Presence of children is decided from the rendered output, not from reading
+  `block.blocks[i].type` / `.settings`. Reading nested block settings that way is
+  not a pattern this theme uses anywhere, and it evaluated empty here: every
+  column rendered its heading and dropped its links. Capturing is what
+  `blocks/group.liquid` and `blocks/_card.liquid` already do.
+{%- endcomment -%}
+
+{%- capture children -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- liquid
+  assign heading = block.settings.heading | strip
+  assign child_markup = children | strip
+  assign has_links = false
+  if child_markup != blank
+    assign has_links = true
+  endif
+-%}
+
+{%- if heading != blank or has_links -%}
+  <div class="aurex-footer__column" {{ block.shopify_attributes }}>
+    {%- if heading != blank -%}
+      <p class="aurex-footer__heading" id="AurexFooterHeading-{{ block.id }}">
+        {{ heading }}
+      </p>
+    {%- endif -%}
+
+    {%- if has_links -%}
+      <nav
+        class="aurex-footer__nav"
+        {% if heading != blank %}
+          aria-labelledby="AurexFooterHeading-{{ block.id }}"
+        {% endif %}
+      >
+        <ul class="aurex-footer__list">
+          {{- children -}}
+        </ul>
+      </nav>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.aurex_footer_column",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "aurex-footer-link"
+    }
+  ]
+}
+{% endschema %}

@@ -411,6 +411,9 @@
     "aurex_hero": "Campaign hero",
     "aurex_editorial": "Editorial split",
     "aurex_newsletter": "Newsletter signup",
+    "aurex_footer": "Footer",
+    "aurex_footer_column": "Footer column",
+    "aurex_footer_link": "Footer link",
     "label": "Label",
     "footer_menu": "Footer menu",
     "aurex_products_fallback": "Products"
@@ -1129,7 +1132,11 @@
     "aurex_newsletter_placeholder": "Placeholder text",
     "aurex_newsletter_submit_label": "Submit button label",
     "aurex_newsletter_note": "Note below the form",
-    "aurex_newsletter_success": "Success message"
+    "aurex_newsletter_success": "Success message",
+    "aurex_footer_show_wordmark": "Show wordmark",
+    "aurex_footer_wordmark": "Wordmark",
+    "aurex_footer_tagline": "Tagline",
+    "aurex_footer_link_destination_info": "First one set wins: Link, then Page, then Collection."
   },
   "text_defaults": {
     "accordion_heading": "Accordion heading",

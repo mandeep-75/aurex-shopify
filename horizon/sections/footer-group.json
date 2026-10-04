@@ -11,6 +11,60 @@
   "type": "footer",
   "name": "t:names.footer",
   "sections": {
+    "aurex_footer": {
+      "type": "aurex-footer",
+      "name": "t:names.aurex_footer",
+      "blocks": {
+        "col_shop": {
+          "type": "aurex-footer-column",
+          "settings": {
+            "heading": "Shop"
+          },
+          "blocks": {
+            "shop_all": {
+              "type": "aurex-footer-link",
+              "settings": {
+                "text": "All products",
+                "link": "/collections/all"
+              }
+            }
+          },
+          "block_order": [
+            "shop_all"
+          ]
+        },
+        "col_studio": {
+          "type": "aurex-footer-column",
+          "settings": {
+            "heading": "Studio"
+          },
+          "blocks": {
+            "studio_contact": {
+              "type": "aurex-footer-link",
+              "settings": {
+                "text": "Contact",
+                "link": "/pages/contact"
+              }
+            }
+          },
+          "block_order": [
+            "studio_contact"
+          ]
+        }
+      },
+      "block_order": [
+        "col_shop",
+        "col_studio"
+      ],
+      "settings": {
+        "section_width": "page-width",
+        "show_wordmark": true,
+        "tagline": "Small runs, no restocks.",
+        "gap": 32,
+        "padding-block-start": 56,
+        "padding-block-end": 40
+      }
+    },
     "footer_utilities_jLGE8U": {
       "type": "footer-utilities",
       "blocks": {
@@ -38,8 +92,8 @@
           "settings": {
             "icon_color": "#8c8c8c",
             "facebook_url": "",
-            "instagram_url": "https://www.instagram.com/",
-            "youtube_url": "https://www.youtube.com/",
+            "instagram_url": "https://www.instagram.com/aurex.co.inn/",
+            "youtube_url": "",
             "tiktok_url": "",
             "twitter_url": "",
             "threads_url": "",
@@ -72,6 +126,7 @@
     }
   },
   "order": [
+    "aurex_footer",
     "footer_utilities_jLGE8U"
   ]
 }

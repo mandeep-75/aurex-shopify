@@ -48,11 +48,16 @@ restyle freely; see the next table for what we merely *target*.
 | `sections/aurex-editorial.liquid` | INSTANT CLASSICS editorial split. 8 settings. | `templates/index.json` |
 | `sections/aurex-newsletter.liquid` | Email capture. 5 settings. | `templates/index.json` |
 | `sections/aurex-page-header.liquid` | Inner-page title band. 6 settings. | `templates/collection.json` |
+| `sections/aurex-footer.liquid` | Footer. Wordmark + tagline + link columns. 7 settings. | `sections/footer-group.json` |
+| `blocks/aurex-footer-column.liquid` | One labelled column of links. | `aurex-footer` |
+| `blocks/aurex-footer-link.liquid` | One link. Anchor when pointed, inert text when not. | `aurex-footer-column` |
 | `assets/aurex-font-*.woff2` | 5 self-hosted faces, ~124 KB. | via `aurex-brand` |
 | `assets/aurex-hero-placeholder.svg` | **Temporary** hero stand-in, 2.7 KB. | `aurex-hero` empty branch |
 | `.theme-check.yml` | Vendor-finding acknowledgements. | validator only |
 
-All four sections are referenced by a template, so none are orphans.
+All four page sections are referenced by a template and `aurex-footer` by the footer
+group, so none are orphans. `blocks/aurex-footer-*` are reached only through their
+parent, which is normal for theme blocks.
 
 ### Horizon files the AUREX CSS targets
 
@@ -110,7 +115,7 @@ Find the band before editing. Numbers are contiguous 1–20:
  1 Design tokens        6 Hero                11 Editorial split
  2 Global surface       7 Product grid        12 Section rhythm
  3 Typography           8 Badges              13 Newsletter
- 4 Buttons              9 Catalog header      14 Footer
+ 4 Buttons              9 Catalog header      14 Footer (14b accordion, 14c AUREX footer)
  5 Header              10 Toolbar             15 Cart drawer
                                               16 Product detail
                                               17 Marquee / dividers
@@ -118,6 +123,10 @@ Find the band before editing. Numbers are contiguous 1–20:
                                               19 Visually hidden
                                               20 Forced light surfaces
 ```
+
+Band 14 styles the vendor footer markup. Band 14c styles `aurex-footer` only and
+touches no vendor class. Keep them apart: 14c is the whole of the AUREX footer's
+styling and is self-contained.
 
 Bands 15 and the search-input rules were rewritten against verified markup. Other bands
 still contain selectors that match nothing — they came in with the Horizon template and
@@ -216,7 +225,7 @@ cd horizon
 shopify theme check
 ```
 
-**Target: `308 files inspected with no offenses found.`**
+**Target: `311 files inspected with no offenses found.`**
 
 Current baseline is clean. Anything else is a regression you introduced.
 
@@ -485,7 +494,7 @@ data, not theme locale.
 
 | Item | Status |
 |---|---|
-| `shopify theme check` | **Clean** — 308 files, 0 offenses |
+| `shopify theme check` | **Clean** — 311 files, 0 offenses |
 | Fonts on live CDN | **Verified** — all 5 return `200 font/woff2` |
 | Hero placeholder on live | **Verified** — `200 image/svg+xml`, 2747 bytes |
 | Cart drawer + search CSS | **Fixed** — 18 selectors verified against markup and on served CSS |
@@ -498,20 +507,52 @@ data, not theme locale.
 ### Footer structure
 
 ```
-footer_m9NzUG (footer)
-├── col_shop     → menu   "Shop"
-├── col_care     → menu   "Customer care"
-├── col_about    → menu   "About us"
-└── col_connect  → menu   "Connect"
+aurex_footer (aurex-footer)
+├── col_shop      → aurex-footer-column "Shop"
+│   └── shop_all       → aurex-footer-link  "/collections/all"
+└── col_studio    → aurex-footer-column "Studio"
+    └── studio_contact → aurex-footer-link  "/pages/contact"
 footer_utilities_jLGE8U (footer-utilities)
 ├── footer_copyright_jweRK8   → footer-copyright
 ├── footer_policy_list_VCdnpa → footer-policy-list
 └── social_links_Ew63Kq       → social-links
 ```
 
-All four menus use handle `footer`. **If that handle does not exist in the merchant's
-store, you get heading-only columns with nothing under them.** This is the most likely
-reason the footer still looks wrong. Verify it.
+The stock `footer` section is **not composed**. Its columns are `menu` blocks, and a
+`menu` block renders nothing unless a store navigation menu is assigned — which is why
+the earlier four-column version showed the same lone "Search" link under four headings.
+`aurex-footer-column` takes its links per block instead, so a column is editable the
+moment the section is added.
+
+`aurex-footer-link` resolves its destination **first-non-blank** across `link`,
+`page`, `collection`, then renders an `<a>` when one resolved and inert `<span>` text
+when none did — the same gate `blocks/_card.liquid` uses. Pickers beat a typed handle
+because `horizon/AGENTS.md` requires resource pickers for merchant-selected pages and
+collections; first-non-blank keeps the typed `link` field authoritative for external
+URLs.
+
+**Only two links are seeded, because the store owns only two real destinations.**
+From the password-authenticated sitemap: 1 page (`/pages/contact`), 1 collection
+(`/collections/frontpage`), 2 demo products (`blue`, `white`); `/collections/all` is
+the platform-guaranteed fallback. The earlier labels New arrivals, Best sellers, Our
+story and Stockists had no matching resource and were dropped rather than pointed at
+something unrelated or left as dead text. Add columns and links in the editor as real
+collections and pages appear.
+
+Band 14c sets no `background-color` on `.aurex-footer`, on purpose:
+`.shopify-section:not(.header-section) :is(.section)` in `base.css` forces any
+`.section` to `background: transparent`, so such a declaration loses. The black stage
+comes from the `html`/`body` rules in band 2. Vendor `.footer` / `.footer-utilities`
+need `!important` for exactly this reason — do not copy that into 14c.
+
+### Why the social icons were invisible
+
+`blocks/social-links.liquid` gates its whole output on `has_profile`: at the bare root
+domain that is false, so the section rendered nothing at all — no wrapper, no icon, no
+`<a>`. The same gate is inside `_social-link`, so it is not a wrapper-height or
+`display` problem. A root-domain Instagram URL is still an Instagram URL; the profile
+is looked up from the store, not from the handle. Set the URLs (`social_links_Ew63Kq`
+now holds `instagram_url` for `aurex.co.inn` and an empty `youtube_url`).
 
 ### Known-dead code
 
@@ -525,7 +566,6 @@ reason the footer still looks wrong. Verify it.
 ### Open items
 
 1. Commit the font work, `.theme-check.yml`, hero placeholder, and docs.
-2. Visual QA: footer menus, grid density, cart drawer, mobile, RTL.
-3. Confirm the `footer` menu handle exists — all four columns use handle `footer`, and if
-   it does not exist you get heading-only columns.
+2. Add footer columns and links as real collections and pages are created.
+3. Visual QA: footer, grid density, cart drawer, mobile, RTL.
 4. No AUREX imagery or demo products supplied — catalog work is blocked on assets.

@@ -1340,6 +1340,119 @@ input[type='checkbox'] {
 }
 
 /* --------------------------------------------------------------------------
+   14c. AUREX footer — sections/aurex-footer.liquid with blocks/aurex-footer-*.
+
+   Owns every selector it needs: the markup is emitted by our own section, so
+   nothing here reaches into vendor classes and nothing vendor-side has to be
+   overridden. The `footer-utilities` rules above are untouched and still style
+   the legal row below this section.
+
+   No background-color here on purpose. `.shopify-section:not(.header-section)
+   :is(.section)` in base.css forces any `.section` to `background: transparent`,
+   so a declaration on this element would simply lose — and the black stage is
+   already painted by the html/body rules in band 2. The vendor `.footer` and
+   `.footer-utilities` rules above need `!important` for exactly that reason.
+   -------------------------------------------------------------------------- */
+.aurex-footer {
+  color: var(--aurex-white);
+  border-top: 1px solid var(--aurex-hairline);
+}
+
+/* min-width: 0 on the brand cell so a long wordmark can wrap instead of
+   stretching the grid track. */
+.aurex-footer__inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--aurex-space-xl);
+  align-items: start;
+  width: 100%;
+
+  @media screen and (min-width: 750px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--aurex-footer-gap);
+  }
+}
+
+.aurex-footer__brand {
+  min-width: 0;
+  max-width: 34rem;
+}
+
+.aurex-footer__wordmark {
+  font-family: var(--aurex-brush);
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--aurex-white);
+  overflow-wrap: break-word;
+}
+
+.aurex-footer__tagline {
+  margin-block-start: var(--aurex-space-sm);
+  font-family: var(--aurex-nav);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: var(--aurex-track-nav-wide);
+  text-transform: uppercase;
+  color: var(--aurex-muted);
+}
+
+/* Intrinsic columns: two on the narrow end, as many as are added from there.
+   11rem is wide enough for the longest seeded label ("All products") at the
+   0.6875rem link size without wrapping mid-word. */
+.aurex-footer__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--aurex-footer-gap);
+  align-items: start;
+}
+
+.aurex-footer__heading {
+  margin-block-end: var(--aurex-space-md);
+  font-family: var(--aurex-nav);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: var(--aurex-track-nav-wide);
+  text-transform: uppercase;
+  color: var(--aurex-white);
+}
+
+.aurex-footer__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aurex-footer__item + .aurex-footer__item {
+  margin-block-start: var(--aurex-space-xs);
+}
+
+.aurex-footer__link {
+  display: inline-block;
+  padding-block: 0.25rem;
+  font-family: var(--aurex-nav);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: var(--aurex-track-nav-wide);
+  text-transform: uppercase;
+  color: var(--aurex-muted);
+  text-decoration: none;
+  transition: color var(--aurex-dur) var(--aurex-ease);
+}
+
+a.aurex-footer__link:hover,
+a.aurex-footer__link:focus-visible {
+  color: var(--aurex-white);
+}
+
+/* A column with no destination renders inert text instead of an anchor. It must
+   not pick up the hover or the underline. */
+span.aurex-footer__link {
+  color: var(--aurex-dim);
+}
+
+/* --------------------------------------------------------------------------
    15. Cart drawer — slides in from the right
    -------------------------------------------------------------------------- */
 #CartDrawer,
