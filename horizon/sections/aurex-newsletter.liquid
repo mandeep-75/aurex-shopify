@@ -15,43 +15,45 @@
 {% endcomment %}
 
 <div class="aurex-newsletter">
-  {%- if section.settings.heading != blank -%}
-    <h2 class="visually-hidden">{{ section.settings.heading | escape }}</h2>
-  {%- endif -%}
-
   {%- form 'customer', class: 'aurex-newsletter__form' -%}
-    <label class="aurex-sr-only" for="AurexEmail-{{ section.id }}">
-      {{ section.settings.heading | default: 'Email address' | escape }}
-    </label>
+    <div class="aurex-newsletter__field">
+      {%- if section.settings.heading != blank -%}
+        <label class="aurex-newsletter__label" for="AurexEmail-{{ section.id }}">
+          {{ section.settings.heading | escape }}
+        </label>
+      {%- endif -%}
 
-    <input
-      id="AurexEmail-{{ section.id }}"
-      class="aurex-newsletter__input"
-      type="email"
-      name="contact[email]"
-      value="{{ form.email }}"
-      placeholder="{{ section.settings.placeholder | escape }}"
-      autocomplete="email"
-      autocorrect="off"
-      autocapitalize="off"
-      spellcheck="false"
-      {% if form.errors and form.id == blank -%}
-        autofocus
-        aria-invalid="true"
-        aria-describedby="AurexNewsletter__status-{{ section.id }}"
-      {% elsif form.posted_successfully? and form.id == blank -%}
-        aria-describedby="AurexNewsletter__status-{{ section.id }}"
-      {% endif %}
-      required
-    >
+      <div class="aurex-newsletter__control">
+        <input
+          id="AurexEmail-{{ section.id }}"
+          class="aurex-newsletter__input"
+          type="email"
+          name="contact[email]"
+          value="{{ form.email }}"
+          placeholder="{{ section.settings.placeholder | escape }}"
+          autocomplete="email"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          {% if form.errors and form.id == blank -%}
+            autofocus
+            aria-invalid="true"
+            aria-describedby="AurexNewsletter__status-{{ section.id }}"
+          {% elsif form.posted_successfully? and form.id == blank -%}
+            aria-describedby="AurexNewsletter__status-{{ section.id }}"
+          {% endif %}
+          required
+        >
 
-    <button
-      class="aurex-newsletter__submit"
-      type="submit"
-      aria-label="{{ section.settings.submit_label | escape }}"
-    >
-      <span aria-hidden="true">&rarr;</span>
-    </button>
+        <button
+          class="aurex-newsletter__submit"
+          type="submit"
+          aria-label="{{ section.settings.submit_label | escape }}"
+        >
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
+    </div>
 
     {%- comment -%}
       Form status must render inside the {% form %} scope, matching the native

@@ -840,49 +840,91 @@ input[type='checkbox'] {
 }
 
 /* --------------------------------------------------------------------------
-   13. Newsletter — oversized label, arrow, single hairline
+   13. Newsletter — quiet, ergonomic form with small persistent label
    -------------------------------------------------------------------------- */
 .aurex-newsletter {
   background-color: var(--aurex-black);
   padding: clamp(4rem, 10vh, 8rem) var(--aurex-gutter) clamp(3rem, 7vh, 5rem);
 }
 
+/* Container keeps max width and centers content */
 .aurex-newsletter__form {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  border-bottom: 1px solid var(--aurex-hairline);
-  padding-bottom: 1.25rem;
   max-width: 46rem;
   margin-inline: auto;
 }
 
+/* Small persistent uppercase label using established label treatment.
+   Keeps form compact while adding visible affordance. */
+.aurex-newsletter__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.aurex-newsletter__label {
+  font-family: var(--aurex-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: var(--aurex-track-label);
+  text-transform: uppercase;
+  color: var(--aurex-muted);
+}
+
+/* Flex row: input + arrow; wrap on narrow viewports. */
+.aurex-newsletter__control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--aurex-hairline);
+  padding-bottom: 1rem;
+}
+
+/* Input: body-adjacent size (normal text). Space Grotesk for interface
+   consistency. 44px min-height ensures touch target. */
 .aurex-newsletter__input {
   flex: 1 1 auto;
   min-width: 0;
+  min-height: 44px;
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   color: var(--aurex-white) !important;
   font-family: var(--aurex-sans) !important;
-  font-size: clamp(1.25rem, 3vw, 2.25rem) !important;
-  font-weight: 200 !important;
-  letter-spacing: 0.03em !important;
-  padding: 0 !important;
+  font-size: clamp(0.9375rem, 2.2vw, 1.25rem) !important;
+  font-weight: 300 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.4 !important;
+  padding: 0.25rem 0 !important;
 }
 
+/* Placeholder contrast: #8c8c8c on #000000 is ~6.25:1, passes AA at normal
+   text size (>= 4.5:1). If font were larger, #6a6a6a (3.88:1) is borderline
+   but meets 3:1 for large text; we size down so we must lift to muted. */
 .aurex-newsletter__input::placeholder {
-  color: var(--aurex-dim) !important;
+  color: var(--aurex-muted) !important;
+  opacity: 1 !important;
 }
 
+.aurex-newsletter__input:focus {
+  outline: 0 !important;
+}
+
+/* Submit button: 44px touch target; matches label family behavior. */
 .aurex-newsletter__submit {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   background: transparent !important;
   border: 0 !important;
   padding: 0 !important;
   color: var(--aurex-white) !important;
-  font-size: 1.25rem !important;
+  font-size: 1rem !important;
   line-height: 1 !important;
   cursor: pointer;
   transition: transform var(--aurex-dur) var(--aurex-ease);
@@ -892,15 +934,21 @@ input[type='checkbox'] {
   transform: translateX(4px);
 }
 
+.aurex-newsletter__submit:focus-visible {
+  outline: 1px solid var(--aurex-white);
+  outline-offset: 3px;
+}
+
+/* Notes/messages: keep quiet, use tracked caps. */
 .aurex-newsletter__note {
   max-width: 46rem;
-  margin: 1.25rem auto 0;
+  margin: 1rem auto 0;
   font-family: var(--aurex-sans);
   font-size: 0.6875rem;
   letter-spacing: var(--aurex-track-nav);
   text-transform: uppercase;
   color: var(--aurex-muted);
-  text-align: center;
+  text-align: left;
 }
 
 /* --------------------------------------------------------------------------
@@ -928,6 +976,21 @@ input[type='checkbox'] {
   letter-spacing: var(--aurex-track-nav-wide);
   text-transform: uppercase;
   color: var(--aurex-white);
+}
+
+/* The two heading spans above are `display: contents` — they generate no box,
+   so the `margin: 0 0 1.5rem` this rule used to carry was silently dropped and
+   the footer headings had no controlled spacing at all. The element that does
+   generate a box is the <summary class="menu__heading">, so the air goes
+   there. This applies at every width, because the spans are display:contents on
+   desktop too, not just in the mobile accordion. */
+.footer-content .menu__heading {
+  margin-block-end: var(--aurex-space-md);
+}
+
+/* Only .footer-utilities__text actually produces a box, so it keeps the
+   original bottom margin. */
+.footer-utilities__text {
   margin: 0 0 1.5rem;
 }
 
@@ -961,6 +1024,83 @@ input[type='checkbox'] {
 .footer-content .list-unstyled {
   margin: 0;
   padding: 0;
+}
+
+/* --------------------------------------------------------------------------
+   14b. Footer accordion rhythm — mobile only
+   Mirrors Horizon's own breakpoint: every `.menu--accordion` rule in the theme
+   lives inside `@media screen and (max-width: 749px)`, so this block has to as
+   well or it would restyle the desktop columns.
+
+   Two concrete defects this corrects:
+   1. `.menu--accordion .details-content` sets `margin-block-start:
+      var(--spacing--size)` unconditionally. Horizon collapses the panel with
+      `block-size: 0; overflow-y: clip`, and that margin sits outside the zero
+      block-size, so it kept occupying space — every collapsed heading had a
+      dead gap under it, which is most of why the spacing felt off.
+   2. The heading spans are `display: contents` (fixed in the rule above), so
+      the <summary> had no padding and the + icon sat inline right after the
+      label instead of pinning to the row's right edge.
+   -------------------------------------------------------------------------- */
+@media screen and (max-width: 749px) {
+  /* The real box is the <summary>. Make it a deliberate row with a tap target
+     of at least 44px, per the theme AGENTS.md touch-target guidance. The
+     heading margin from the base rule is dropped because padding-block now
+     supplies the rhythm in both the open and collapsed states. */
+  .footer-content .menu--accordion .menu__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--aurex-space-sm);
+    min-height: 2.75rem;
+    margin-block-end: 0;
+    padding-block: var(--aurex-space-sm);
+    cursor: pointer;
+  }
+
+  /* flex: none stops the 14px svg being squeezed by the flex row, and
+     margin-inline-start: auto is what pins it to the right edge. */
+  .footer-content .menu--accordion .menu__heading__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    margin-inline-start: auto;
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--aurex-muted);
+  }
+
+  /* Rotate the whole glyph to turn + into x. Rotating the <svg> avoids having
+     to know which of the two internal <path>s Horizon names "vertical" — the
+     path called .vertical is in fact the horizontal arm. */
+  .footer-content .menu--accordion details[open] .menu__heading__toggle {
+    color: var(--aurex-white);
+  }
+
+  .footer-content .menu--accordion details[open] .menu__heading__toggle svg {
+    transform: rotate(45deg);
+  }
+
+  /* Defect 1: drop the unconditional gap. Rhythm now comes from the summary's
+     own padding-block, which is identical open or closed. */
+  .footer-content .menu--accordion .details-content {
+    margin-block-start: 0;
+  }
+
+  /* A little extra air below the links, but only once open — a closed panel is
+     block-size 0, so any padding here would show as a phantom gap. */
+  .footer-content .menu--accordion details[open] .details-content {
+    padding-block-end: var(--aurex-space-sm);
+  }
+}
+
+/* Kept outside the breakpoint block above to avoid nesting one at-rule inside
+   another, which some CSS minifiers handle poorly. .menu__heading__toggle only
+   exists inside the accordion, so this cannot reach the desktop columns. */
+@media (prefers-reduced-motion: no-preference) {
+  .footer-content .menu--accordion .menu__heading__toggle svg {
+    transition: transform var(--aurex-dur) var(--aurex-ease);
+  }
 }
 
 .social-icons__wrapper,
