@@ -192,7 +192,8 @@ input[type='submit'] {
     background-color 0.25s var(--aurex-ease),
     color 0.25s var(--aurex-ease),
     border-color 0.25s var(--aurex-ease),
-    opacity 0.25s var(--aurex-ease);
+    opacity 0.25s var(--aurex-ease),
+    transform 0.25s var(--aurex-ease);
 }
 
 /* Primary reads as a solid white block on black. */
@@ -1345,4 +1346,60 @@ predictive-search {
 .password-footer {
   background-color: var(--aurex-black);
   color: var(--aurex-white);
+}
+
+/* --------------------------------------------------------------------------
+   21. Micro-interactions — press feedback
+   Every control on the site acknowledges a press. Until now the file carried
+   hover states but not a single :active rule, so a click produced no visible
+   change until the navigation committed — the button looked inert for the
+   whole round trip.
+
+   One consistent press: the control travels 1px along the block axis and dims
+   slightly, the way a physical key is pushed into its housing. Transform and
+   opacity only, so nothing reflows and the compositor owns the whole effect.
+
+   Scoped to the real interactive surfaces. .button/.button-custom already
+   transition transform from section 4; the rest get the transition declared
+   here. `.product-card .quick-add__button` is excluded because section 7 pins
+   its opacity with !important, and a dim there would fight that pin.
+
+   `:active` alone would also fire on touch, where it sticks for the length of
+   the tap. The hover-only media query keeps the effect off touch entirely, so
+   a phone gets no press feedback rather than a misleading one.
+
+   Keyboard activation is unaffected: :active does not match on Enter, so the
+   focus ring from section 18 stays the sole keyboard affordance. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button:active,
+  .button-custom:active,
+  .button-secondary:active,
+  .button--secondary:active,
+  .variant-button:active,
+  .variant-picker__option:active,
+  .size-swatch:active,
+  .menu__item a:active,
+  .aurex-hero__cta:active,
+  .aurex-editorial__cta:active,
+  .aurex-newsletter__submit:active {
+    transform: translateY(1px);
+    opacity: 0.85;
+  }
+
+  /* Controls that had no transition of their own need one, or the press snaps
+     instead of easing. --aurex-dur/ease rather than the 0.25s literal used in
+     section 4 so the timing matches the rest of the motion system. */
+  .variant-button,
+  .variant-picker__option,
+  .size-swatch,
+  .menu__item a,
+  .aurex-hero__cta,
+  .aurex-editorial__cta,
+  .aurex-newsletter__submit {
+    transition:
+      transform var(--aurex-dur) var(--aurex-ease),
+      opacity var(--aurex-dur) var(--aurex-ease),
+      border-color var(--aurex-dur) var(--aurex-ease),
+      color var(--aurex-dur) var(--aurex-ease);
+  }
 }
