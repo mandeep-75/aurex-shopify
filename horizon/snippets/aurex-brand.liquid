@@ -25,15 +25,22 @@
 {%- enddoc -%}
 
 {%- comment -%}
-  Space Grotesk and Inter Tight are variable fonts: one file covers the whole weight
-  range, so they are declared with a font-weight range rather than per weight. Space
-  Mono and Permanent Marker are static faces. Latin subset only. All four families are
-  SIL Open Font License 1.1, which permits self-hosting.
+  Space Grotesk, Inter Tight and Josefin Sans are variable fonts: one file covers the
+  whole weight range, so they are declared with a font-weight range rather than per
+  weight. Space Mono and Permanent Marker are static faces. Latin subset only. All five
+  families are SIL Open Font License 1.1, which permits self-hosting.
+
+  Josefin Sans is latin-subset, which means it carries no U+20B9 RUPEE SIGN. The
+  storefront currently formats prices as "Rs. ... INR", which needs no such glyph, and
+  any future glyph outside the subset falls through to the token's next family rather
+  than rendering as tofu. Widen the subset before switching the currency format to a
+  bare ₹.
 {%- endcomment -%}
 
 {%- liquid
   assign grotesk = 'aurex-font-space-grotesk-var.woff2' | asset_url
   assign inter_tight = 'aurex-font-inter-tight-var.woff2' | asset_url
+  assign josefin = 'aurex-font-josefin-sans-var.woff2' | asset_url
   assign mono_regular = 'aurex-font-space-mono-400.woff2' | asset_url
   assign mono_bold = 'aurex-font-space-mono-700.woff2' | asset_url
   assign marker = 'aurex-font-permanent-marker-400.woff2' | asset_url
@@ -62,6 +69,14 @@
     font-weight: 300 500;
     font-display: swap;
     src: url('{{ inter_tight }}') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Josefin Sans';
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+    src: url('{{ josefin }}') format('woff2');
   }
 
   @font-face {

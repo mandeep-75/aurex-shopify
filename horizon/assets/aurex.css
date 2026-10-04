@@ -37,6 +37,18 @@
      snippets/aurex-brand.liquid. */
   --aurex-nav: 'Inter Tight', var(--font-body--family);
 
+  /* Price face — Josefin Sans at 300/400, wide tracking. Its geometric caps and
+     tall x-height hold a numeral string at small sizes where Space Mono goes
+     monospaced and reads as machine output rather than as a price. Declared
+     300..700 to match the variable axis shipped in
+     snippets/aurex-brand.liquid; the price itself sits at 300.
+
+     Falls back to --aurex-mono rather than the theme font so a missing face
+     keeps the tabular figures the old price styling relied on. The Josefin Sans
+     subset is latin-only, so any glyph outside it (notably U+20B9 ₹) resolves
+     here instead of rendering as tofu. */
+  --aurex-price: 'Josefin Sans', var(--aurex-mono);
+
   /* Palette — pure black stage, white type, one muted grey for secondary */
   --aurex-black: #000000;
   --aurex-white: #ffffff;
@@ -604,15 +616,39 @@ slideshow-slide[aria-hidden='false'] {
    theme emits none of them. Card prices come from snippets/price.liquid, which
    renders `.price-item__group price`, `.compare-at-price` and
    `.price-item--regular`. A sale price is the same `.price` group with the
-   compare-at sibling present, so there is no sale-specific hook to target. */
+   compare-at sibling present, so there is no sale-specific hook to target.
+
+   Repointed from --aurex-mono to --aurex-price (Josefin Sans) at weight 300.
+   The face was carrying the price as monospaced digits at 11px, which read as
+   machine output rather than as a price; Josefin's geometric caps hold a
+   numeral string at the same size without the typewriter effect.
+
+   Size raised 0.6875rem -> 0.875rem, a 27% step. At the old size a price sat
+   below the product title's optical weight and was the first thing to become
+   unreadable on a phone.
+
+   Tracking uses --aurex-track-nav (0.16em) rather than a raw value: it is the
+   existing token for small uppercase labels and lands mid of the requested
+   0.12-0.18em band, so the price shares the system's letterfit instead of
+   introducing a one-off number.
+
+   font-weight is pinned to 300 rather than left to the variable axis default,
+   since 400 is the axis midpoint and would read heavier than the rest of the
+   card at this tracking. */
 .product-card .price {
-  font-family: var(--aurex-mono) !important;
-  font-size: 0.6875rem !important;
-  letter-spacing: 0.08em !important;
+  font-family: var(--aurex-price) !important;
+  font-size: 0.875rem !important;
+  font-weight: 300;
+  letter-spacing: var(--aurex-track-nav) !important;
   color: var(--aurex-white) !important;
   margin: 0 !important;
 }
 
+/* Compare-at is the struck original. It keeps the mono face and its smaller
+   size on purpose: the sale price is the value being read, and matching the
+   two at equal weight would give the deleted price the same visual emphasis.
+   Family is left alone rather than restyled to Josefin to avoid mixing a
+   geometric sans against a monospace inside one price group. */
 .product-card .compare-at-price {
   font-family: var(--aurex-mono) !important;
   font-size: 0.6875rem !important;
@@ -773,15 +809,19 @@ slideshow-slide[aria-hidden='false'] {
    not the label's. Vendor's --pill-label-padding-inline does not apply here
    because that belongs to the value chips inside the panel, not the trigger.
 
-   Inline-start only. The caret sits at the inline-end and is already held off
-   the label by the panel's column-gap, so adding an inline-end inset would
-   just push the trigger off its own icon.
+   Both edges are padded. An earlier revision of this comment argued that
+   padding-inline-end should be skipped because it would "push the trigger off
+   its own icon" — that was wrong. The caret is an ordinary flex child, so
+   padding-inline-end simply opens a gap after it, which is what the design
+   needs: the label was already held off the caret by the panel's column-gap,
+   but nothing separated the caret from the trigger's own right edge.
 
    Scoped to the horizontal toolbar. In the drawer the summary is a full-width
    row with its own padding, and the vertical layout stacks it against
    neighbours that already supply their own rhythm. */
 .facets--horizontal .facets__summary {
   padding-inline-start: var(--aurex-space-sm);
+  padding-inline-end: var(--aurex-space-sm);
 }
 
 /* Vendor zeroes the sort dropdown's own inline-start padding on mobile
@@ -798,6 +838,36 @@ slideshow-slide[aria-hidden='false'] {
   .facets-toggle--no-filters .sorting-filter__select-wrapper {
     padding-inline-start: var(--aurex-space-sm) !important;
   }
+}
+
+/* Same inline-end inset for the Sort caret, which vendor positions absolutely
+   rather than laying it out in flow:
+   `.sorting-filter__select .icon { position: absolute; inset-inline-end:
+   var(--padding-md) }` against a `position: relative` wrapper
+   (snippets/sorting.liquid).
+
+   That indirection is why the two declarations below have to move together.
+   Absolute offsets resolve against the wrapper's padding box, which does not
+   shift when padding changes — so padding the wrapper alone moves the select's
+   content box inward (the label slides left, since the select is width:100%
+   with text-align:end) while the caret stays welded to the wrapper's edge.
+   Padding without moving the caret would open a gap between label and caret
+   and leave the right edge exactly as tight as before.
+
+   Adding the same distance to both keeps their existing relationship intact
+   and shifts the pair inward by that much, which is what actually creates
+   breathing room to the right of the arrow. --padding-xs and --padding-md are
+   vendor's own values, restated in the shorthand so the original inline
+   padding is preserved rather than replaced.
+
+   !important on all three for the equal-specificity, later-stylesheet reason
+   given above. */
+.sorting-filter__select-wrapper {
+  padding-inline-end: calc(var(--padding-xs) + var(--aurex-space-sm)) !important;
+}
+
+.sorting-filter__select .icon {
+  inset-inline-end: calc(var(--padding-md) + var(--aurex-space-sm)) !important;
 }
 
 /* `.facets--sort` and `.facets--grid-density` were removed here: the toolbar
