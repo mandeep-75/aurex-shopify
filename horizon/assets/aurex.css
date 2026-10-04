@@ -678,6 +678,45 @@ slideshow-slide[aria-hidden='false'] {
   font-family: var(--aurex-sans);
 }
 
+/* Facet dropdown triggers — "Availability", "Price", "Sort: Featured" — were
+   sitting flush against the toolbar's inline-start edge, so the first glyph
+   lined up with the panel's own hairline and the label read as touching the
+   page gutter.
+
+   Cause: blocks/filters.liquid styles .facets__summary with `justify-content:
+   flex-start` and never sets a horizontal padding on it. The only inset in
+   play was the merchant's own padding-inline-start (10 in
+   templates/collection.json) on the filters block, which is the panel's box,
+   not the label's. Vendor's --pill-label-padding-inline does not apply here
+   because that belongs to the value chips inside the panel, not the trigger.
+
+   Inline-start only. The caret sits at the inline-end and is already held off
+   the label by the panel's column-gap, so adding an inline-end inset would
+   just push the trigger off its own icon.
+
+   Scoped to the horizontal toolbar. In the drawer the summary is a full-width
+   row with its own padding, and the vertical layout stacks it against
+   neighbours that already supply their own rhythm. */
+.facets--horizontal .facets__summary {
+  padding-inline-start: var(--aurex-space-sm);
+}
+
+/* Vendor zeroes the sort dropdown's own inline-start padding on mobile
+   (`.facets-toggle--no-filters .sorting-filter__select-wrapper`, max-width
+   749px, snippets/sorting.liquid), which left the select text flush with the
+   gutter there too. Restored with the same inset so the two agree.
+
+   !important is required here and not in the rule above: this selector is the
+   same shape as vendor's, so specificity alone would not decide it, and
+   aurex.css loads before Horizon's compiled styles.css — an equal-specificity
+   vendor declaration wins on source order. The rule above needs no such
+   guard because vendor sets no padding on .facets__summary at all. */
+@media screen and (max-width: 749px) {
+  .facets-toggle--no-filters .sorting-filter__select-wrapper {
+    padding-inline-start: var(--aurex-space-sm) !important;
+  }
+}
+
 /* `.facets--sort` and `.facets--grid-density` were removed here: the toolbar
    emits `sorting`/`facets--filters` and `products-count-wrapper`
    (blocks/filters.liquid, snippets/sorting.liquid), so both names matched
