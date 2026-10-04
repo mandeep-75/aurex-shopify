@@ -164,17 +164,6 @@ p,
   color: var(--aurex-white);
 }
 
-.aurex-mono {
-  font-family: var(--aurex-mono) !important;
-  font-size: 0.75rem !important;
-  letter-spacing: 0.08em !important;
-  font-weight: 400 !important;
-}
-
-.aurex-muted {
-  color: var(--aurex-muted) !important;
-}
-
 /* --------------------------------------------------------------------------
    4. Buttons — square, flat, high contrast
    -------------------------------------------------------------------------- */
@@ -196,9 +185,13 @@ input[type='submit'] {
     transform 0.25s var(--aurex-ease);
 }
 
-/* Primary reads as a solid white block on black. */
+/* Primary reads as a solid white block on black.
+
+   `.button--primary` was removed: the four style options a merchant can pick
+   in blocks/button.liquid are `button`, `button-secondary`, `button-unstyled`
+   and `button-custom`. There is no `button--primary`, so that selector never
+   matched. */
 .button,
-.button--primary,
 .button-custom {
   background: var(--aurex-white) !important;
   color: var(--aurex-black) !important;
@@ -206,7 +199,6 @@ input[type='submit'] {
 }
 
 .button:hover,
-.button--primary:hover,
 .button-custom:hover {
   background: transparent !important;
   color: var(--aurex-white) !important;
@@ -218,14 +210,14 @@ input[type='submit'] {
    empty-cart button in snippets/cart-products.liquid — so styling it here
    forced white text onto the label of a white-filled button and the label only
    became readable on hover. */
-.button--secondary,
+/* `.button--secondary` was removed alongside `.button--primary`: the theme's
+   secondary option value is `button-secondary`, with no BEM variant. */
 .button-secondary {
   background: transparent !important;
   color: var(--aurex-white) !important;
   border: 1px solid var(--aurex-hairline-strong) !important;
 }
 
-.button--secondary:hover,
 .button-secondary:hover {
   background: var(--aurex-white) !important;
   color: var(--aurex-black) !important;
@@ -233,8 +225,7 @@ input[type='submit'] {
 
 /* Disabled / sold-out states stay legible rather than ghosting out. */
 .button[disabled],
-.button-secondary[disabled],
-.button--secondary[disabled] {
+.button-secondary[disabled] {
   opacity: 0.35;
   cursor: not-allowed;
 }
@@ -275,8 +266,14 @@ input[type='submit'] {
 
 /* Brand wordmark in the nav. When the merchant uploads no logo we render a
    text lockup instead of an empty image box. Shares --aurex-nav with the nav
-   items so the lockup and the menu read as one typesetting system. */
-.aurex-wordmark {
+   items so the lockup and the menu read as one typesetting system.
+
+   The .aurex-wordmark hook was removed: nothing in the theme rendered it.
+   blocks/_header-logo.liquid is the only nav brand markup, and it emits
+   vendor logo classes instead. The lockup type below is kept on
+   .header__heading so the rendered wordmark still picks it up. */
+#header-group .header__heading,
+#header-group .header__heading-item {
   font-family: var(--aurex-nav);
   font-weight: 500;
   font-size: 0.9375rem;
@@ -541,8 +538,16 @@ slideshow-slide[aria-hidden='false'] {
   border-radius: 0 !important;
 }
 
-.product-card__title,
-.product-card .product-title {
+/* `.product-card__title` and `.product-card .product-title` were both removed:
+   the card title is `blocks/product-title.liquid`, which renders an
+   <a class="contents"> around a `text` snippet block. Neither class token
+   appears anywhere in the theme.
+
+   `.product-card .text-block` is the selector that actually reaches the
+   rendered title. Scoping it to the card is deliberate: the PDP title and
+   price are also text blocks, so an unscoped `.text-block` would restyle the
+   product page too. */
+.product-card .text-block {
   font-family: var(--aurex-sans) !important;
   font-size: 0.6875rem !important;
   font-weight: 400 !important;
@@ -553,8 +558,12 @@ slideshow-slide[aria-hidden='false'] {
   margin: 0 !important;
 }
 
-.product-card .price,
-.product-card .price--on-sale {
+/* `.price--on-sale`, `.price__regular` and `.price__sale` were removed: the
+   theme emits none of them. Card prices come from snippets/price.liquid, which
+   renders `.price-item__group price`, `.compare-at-price` and
+   `.price-item--regular`. A sale price is the same `.price` group with the
+   compare-at sibling present, so there is no sale-specific hook to target. */
+.product-card .price {
   font-family: var(--aurex-mono) !important;
   font-size: 0.6875rem !important;
   letter-spacing: 0.08em !important;
@@ -568,11 +577,6 @@ slideshow-slide[aria-hidden='false'] {
   color: var(--aurex-dim) !important;
   text-decoration-line: line-through !important;
   margin: 0 !important;
-}
-
-.product-card .price__regular,
-.product-card .price__sale {
-  color: inherit;
 }
 
 /* Quick add button — always visible, never a hover reveal.
@@ -674,10 +678,12 @@ slideshow-slide[aria-hidden='false'] {
   font-family: var(--aurex-sans);
 }
 
+/* `.facets--sort` and `.facets--grid-density` were removed here: the toolbar
+   emits `sorting`/`facets--filters` and `products-count-wrapper`
+   (blocks/filters.liquid, snippets/sorting.liquid), so both names matched
+   nothing. */
 .facets--filters,
-.facets--sort,
-.products-count-wrapper,
-.facets--grid-density {
+.products-count-wrapper {
   font-family: var(--aurex-sans) !important;
   font-size: 0.6875rem !important;
   letter-spacing: var(--aurex-track-nav) !important;
@@ -704,16 +710,32 @@ select option {
   color: var(--aurex-white);
 }
 
-/* Hairline chips for active filters. */
-.facets__pill,
-.facets__remove {
+/* Hairline chips for active filters.
+
+   `.facets__pill` and `.facets__remove` were both removed: the theme emits
+   `.facets__pill-wrapper`, `.facets__pill-input` and `.facets__pill-label`
+   (snippets/list-filter.liquid), and a bare `.facets__pill` is a different
+   class token that never matches. The visible chip is the label.
+
+   Type and metrics are unconditional, but the colours are NOT pinned with
+   !important. Vendor drives the checked and disabled appearance through
+   --pill-label-background-color-rgb and --pill-label-color-rgb on the same
+   element (see the .facets__pill-input:checked sibling rules in
+   snippets/list-filter.liquid), so an !important background here would flatten
+   a selected filter to the resting state and a selected filter would be
+   indistinguishable from an unselected one. Only the resting pair is set, and
+   only when the input is not checked, leaving vendor to own the active state. */
+.facets__pill-label {
   border-radius: 0 !important;
-  border: 1px solid var(--aurex-hairline) !important;
-  background: transparent !important;
-  color: var(--aurex-white) !important;
   font-size: 0.625rem !important;
   letter-spacing: var(--aurex-track-nav);
   text-transform: uppercase;
+}
+
+.facets__pill-input:not(:checked) + .facets__pill-label {
+  border: 1px solid var(--aurex-hairline) !important;
+  background: transparent !important;
+  color: var(--aurex-white) !important;
 }
 
 /* Filter dropdown panels. */
@@ -836,9 +858,9 @@ input[type='checkbox'] {
   padding-inline: var(--aurex-gutter);
 }
 
-.aurex-band {
-  padding-block: clamp(4.5rem, 12vh, 9rem);
-}
+/* `.aurex-band` was removed here: nothing renders it. Section padding comes
+   from the merchant's own padding settings and from the per-section rules
+   above. */
 
 /* --------------------------------------------------------------------------
    13. Newsletter — quiet, ergonomic form with small persistent label
@@ -1232,30 +1254,36 @@ predictive-search {
 /* --------------------------------------------------------------------------
    16. Product detail page
    -------------------------------------------------------------------------- */
-.product-information,
-.product__info {
+/* `.product__info` was removed: the theme emits `.product-information`
+   (snippets/product-information-content.liquid) and the BEM-ish `product__*`
+   classes that do exist are `product__grid`, `product__item-*`,
+   `product__spacer` and `product__pickup-availabilities` — none of which are
+   an info container. */
+.product-information {
   background: transparent !important;
 }
 
-.product__title,
-.product-information__title {
-  font-family: var(--aurex-sans) !important;
-  font-weight: 300 !important;
-  letter-spacing: 0.05em !important;
-  text-transform: uppercase;
-  color: var(--aurex-white) !important;
+/* Product detail typography.
+
+   Verified against blocks/_product-details.liquid and
+   snippets/product-information-content.liquid. The PDP title is a merchant
+   text block (an <h1> inside `.view-product-title`), the price is a `price`
+   block rendering `.text-block`, and the description is a `product-description`
+   block. `.product__title`, `.product-information__title`, `.product__price`,
+   `.price--large`, `.product__description` and `.product-information__description`
+   appear nowhere in the theme, so this block styled nothing.
+
+   What actually reaches the page is the shared type scale from section 3,
+   which the h1 in `.view-product-title` picks up. The one thing worth keeping
+   here is the description's colour, since `.rte` alone does not set it and a
+   PDP body copy block renders as a plain text block. */
+.product-information .rte,
+.view-product-title {
+  color: var(--aurex-white);
 }
 
-.product__price,
-.price--large {
-  font-family: var(--aurex-mono) !important;
-  letter-spacing: 0.08em !important;
-}
-
-.product__description,
-.product-information__description {
-  color: var(--aurex-muted) !important;
-  font-weight: 300;
+.product-information .text-block {
+  color: var(--aurex-muted);
 }
 
 .product-media,
@@ -1269,17 +1297,29 @@ predictive-search {
   object-fit: cover;
 }
 
-/* Variant swatches + size buttons: square, hairline. */
+/* Variant swatches + size buttons: square, hairline.
+
+   Verified against snippets/variant-main-picker.liquid, snippets/variant-swatches.liquid
+   and snippets/variant-picker-styles.liquid. The real structure is a
+   <fieldset class="variant-option"> wrapping one
+   <label class="variant-option__button-label"> per value, each holding a radio.
+   The previous names here (.variant-button, .variant-picker__option,
+   .size-swatch, .size-swatch--selected) appear nowhere in the theme, so the
+   whole block styled nothing and variant buttons shipped with vendor corners
+   and default type.
+
+   Selection is driven by the radio's :checked state — there is no
+   aria-pressed, aria-checked or --selected class — so :has() is what links
+   the selected appearance to the input. :has() is required rather than
+   styling the input directly because the input is visually replaced by the
+   label; the label is the painted surface. */
 .variant-picker,
-.variant-swatches,
-.swatch {
+.variant-option,
+.variant-option__button-label {
   border-radius: 0 !important;
 }
 
-.variant-button,
-.variant-picker__option,
-.size-swatch {
-  border-radius: 0 !important;
+.variant-option__button-label {
   font-family: var(--aurex-sans) !important;
   letter-spacing: var(--aurex-track-nav) !important;
   text-transform: uppercase;
@@ -1288,16 +1328,14 @@ predictive-search {
   color: var(--aurex-white) !important;
 }
 
-.variant-button[aria-pressed='true'],
-.variant-picker__option[aria-checked='true'],
-.size-swatch--selected {
+.variant-option__button-label:has(input:checked) {
   background: var(--aurex-white) !important;
   color: var(--aurex-black) !important;
   border-color: var(--aurex-white) !important;
 }
 
-.divider,
-.product-divider {
+/* `.product-divider` was removed: nothing renders it. */
+.divider {
   border-top: 1px solid var(--aurex-hairline) !important;
   background: transparent !important;
 }
@@ -1325,17 +1363,16 @@ predictive-search {
 /* --------------------------------------------------------------------------
    19. Visually hidden — labels and live regions
    -------------------------------------------------------------------------- */
-.aurex-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
+
+/* `.aurex-sr-only` was removed from this file. It became dead when the
+   newsletter's last consumer went away: sections/aurex-newsletter.liquid used
+   to render its <label> with this class, and now renders a real visible
+   `.aurex-newsletter__label` instead. Nothing in the theme references it.
+
+   Screen-reader-only text still has a working utility — Horizon's own
+   `.visually-hidden`, which the theme uses in blocks/_header-menu.liquid,
+   snippets/swatch.liquid and elsewhere. Reach for that rather than
+   reintroducing a duplicate here. */
 
 /* --------------------------------------------------------------------------
    20. Forced light surfaces
@@ -1359,7 +1396,7 @@ predictive-search {
    slightly, the way a physical key is pushed into its housing. Transform and
    opacity only, so nothing reflows and the compositor owns the whole effect.
 
-   Scoped to the real interactive surfaces. .button/.button-custom already
+   Scoped to the real interactive surfaces. `.button`/`.button-custom` already
    transition transform from section 4; the rest get the transition declared
    here. `.product-card .quick-add__button` is excluded because section 7 pins
    its opacity with !important, and a dim there would fight that pin.
@@ -1374,10 +1411,7 @@ predictive-search {
   .button:active,
   .button-custom:active,
   .button-secondary:active,
-  .button--secondary:active,
-  .variant-button:active,
-  .variant-picker__option:active,
-  .size-swatch:active,
+  .variant-option__button-label:active,
   .menu__item a:active,
   .aurex-hero__cta:active,
   .aurex-editorial__cta:active,
@@ -1389,9 +1423,7 @@ predictive-search {
   /* Controls that had no transition of their own need one, or the press snaps
      instead of easing. --aurex-dur/ease rather than the 0.25s literal used in
      section 4 so the timing matches the rest of the motion system. */
-  .variant-button,
-  .variant-picker__option,
-  .size-swatch,
+  .variant-option__button-label,
   .menu__item a,
   .aurex-hero__cta,
   .aurex-editorial__cta,
