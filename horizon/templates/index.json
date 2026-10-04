@@ -14,8 +14,8 @@
       "name": "t:names.aurex_hero",
       "settings": {
         "image": "shopify://shop_images/IMG_4198.heic",
-        "overlay_opacity": 55,
-        "min_height": 100,
+        "overlay_opacity": 80,
+        "min_height": 82,
         "show_wordmark": true,
         "wordmark": "Opulenza",
         "subheading": "Autumn / Winter 26",
@@ -70,7 +70,7 @@
                 "alignment": "left",
                 "type_preset": "custom",
                 "font": "var(--font-heading--family)",
-                "font_size": "3.5rem",
+                "font_size": "2rem",
                 "line_height": "normal",
                 "letter_spacing": "loose",
                 "case": "uppercase",
@@ -81,7 +81,7 @@
                 "corner_radius": 0,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
-                "padding-inline-start": 0,
+                "padding-inline-start": 25,
                 "padding-inline-end": 0
               },
               "blocks": {}
@@ -235,15 +235,19 @@
         "cta_link": "shopify://collections/all"
       }
     },
-    "aurex_newsletter": {
-      "type": "aurex-newsletter",
-      "name": "t:names.aurex_newsletter",
+    "divider_YeVbpB": {
+      "type": "divider",
+      "name": "t:names.divider_section",
       "settings": {
-        "heading": "Email address",
-        "placeholder": "Email address",
-        "submit_label": "Subscribe",
-        "note": "Studio drops, restocks and nothing else.",
-        "success_message": "Thank you. You are on the list."
+        "background_color": "",
+        "divider_color": "",
+        "section_width": "full-width",
+        "thickness": 1,
+        "corner_radius": "square",
+        "width_percent": 100,
+        "alignment_horizontal": "center",
+        "padding-block-start": 16,
+        "padding-block-end": 16
       }
     }
   },
@@ -251,6 +255,6 @@
     "aurex_hero",
     "top_selling",
     "aurex_editorial",
-    "aurex_newsletter"
+    "divider_YeVbpB"
   ]
 }
