@@ -18,8 +18,8 @@
           "type": "menu",
           "name": "t:names.footer_menu",
           "settings": {
-            "menu": "footer",
-            "heading": "Shop",
+            "menu": "",
+            "heading": "",
             "menu_spacing": 10,
             "show_as_accordion": true,
             "accordion_icon": "plus",
@@ -39,8 +39,8 @@
           "type": "menu",
           "name": "t:names.footer_menu",
           "settings": {
-            "menu": "footer",
-            "heading": "Customer care",
+            "menu": "",
+            "heading": "",
             "menu_spacing": 10,
             "show_as_accordion": true,
             "accordion_icon": "plus",
@@ -60,8 +60,8 @@
           "type": "menu",
           "name": "t:names.footer_menu",
           "settings": {
-            "menu": "footer",
-            "heading": "About us",
+            "menu": "",
+            "heading": "",
             "menu_spacing": 10,
             "show_as_accordion": true,
             "accordion_icon": "plus",

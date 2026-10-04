@@ -165,11 +165,23 @@
         "padding-block-start": 16,
         "padding-block-end": 16
       }
+    },
+    "aurex_newsletter_Fc4Xr9": {
+      "type": "aurex-newsletter",
+      "name": "t:names.aurex_newsletter",
+      "settings": {
+        "heading": "",
+        "placeholder": "Email address",
+        "submit_label": "Subscribe",
+        "note": "Studio drops, restocks and nothing else.",
+        "success_message": "Thank you. You are on the list."
+      }
     }
   },
   "order": [
     "aurex_page_header",
     "main",
-    "divider_iMygtC"
+    "divider_iMygtC",
+    "aurex_newsletter_Fc4Xr9"
   ]
 }

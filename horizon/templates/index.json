@@ -234,11 +234,39 @@
         "cta_label": "Shop the collection",
         "cta_link": "shopify://collections/all"
       }
+    },
+    "aurex_newsletter_YNPVWB": {
+      "type": "aurex-newsletter",
+      "name": "t:names.aurex_newsletter",
+      "settings": {
+        "heading": "",
+        "placeholder": "Email address",
+        "submit_label": "Subscribe",
+        "note": "Studio drops, restocks and nothing else.",
+        "success_message": "Thank you. You are on the list."
+      }
+    },
+    "divider_AYgeGG": {
+      "type": "divider",
+      "name": "t:names.divider_section",
+      "settings": {
+        "background_color": "",
+        "divider_color": "",
+        "section_width": "full-width",
+        "thickness": 1,
+        "corner_radius": "square",
+        "width_percent": 100,
+        "alignment_horizontal": "center",
+        "padding-block-start": 16,
+        "padding-block-end": 16
+      }
     }
   },
   "order": [
     "aurex_hero",
     "top_selling",
-    "aurex_editorial"
+    "aurex_editorial",
+    "divider_AYgeGG",
+    "aurex_newsletter_YNPVWB"
   ]
 }
