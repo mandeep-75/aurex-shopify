@@ -9,10 +9,10 @@
  */
 {
   "current": {
+    "logo": "shopify://shop_images/IMG_2651_5951a46f-0420-4113-8b69-1610154f54da.jpg",
     "logo_height": 36,
     "logo_height_mobile": 28,
-    "page_background_color": "{{ settings.color_palette.background }}",
-    "page_width": "narrow",
+    "favicon": "shopify://shop_images/IMG_2651.jpg",
     "page_text_color": "{{ settings.color_palette.foreground }}",
     "type_body_font": "inter_n4",
     "type_subheading_font": "inter_n5",
@@ -44,6 +44,8 @@
     "type_font_h6": "subheading",
     "type_size_h6": "12",
     "type_line_height_h6": "display-loose",
+    "page_background_color": "{{ settings.color_palette.background }}",
+    "page_width": "narrow",
     "page_transition_enabled": true,
     "transition_to_main_product": true,
     "card_hover_effect": "none",
@@ -68,6 +70,7 @@
     "cart_price_font": "subheading",
     "show_cart_note": false,
     "show_add_discount_code": true,
+    "show_accelerated_checkout_buttons": true,
     "drawer_background_color": "{{ settings.color_palette.background }}",
     "drawer_text_color": "{{ settings.color_palette.foreground }}",
     "drawer_border_color": "{{ settings.color_palette.color2 }}",
@@ -85,6 +88,7 @@
     "currency_code_enabled_product_pages": true,
     "currency_code_enabled_product_cards": true,
     "currency_code_enabled_cart_items": true,
+    "currency_code_enabled_cart_total": true,
     "quick_add_background": "{{ settings.color_palette.background }}",
     "quick_add_text": "{{ settings.color_palette.foreground }}",
     "product_corner_radius": 0,
@@ -102,14 +106,13 @@
     "variant_button_border_width": 1,
     "variant_button_radius": 0,
     "variant_button_width": "equal-width-buttons",
+    "content_for_index": [],
     "color_palette": {
       "background": "#000000",
       "foreground": "#ffffff",
       "color1": "#8c8c8c",
       "color2": "#2a2a2a"
-    },
-    "show_accelerated_checkout_buttons": true,
-    "currency_code_enabled_cart_total": true
+    }
   },
   "presets": {
     "Horizon": {

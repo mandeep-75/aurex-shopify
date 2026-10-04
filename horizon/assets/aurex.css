@@ -45,6 +45,26 @@
   --aurex-hairline: rgb(255 255 255 / 0.14);
   --aurex-hairline-strong: rgb(255 255 255 / 0.28);
 
+  /* Vintage media treatment — the two layers that age a photograph. Declared
+     once and consumed by the hero, which is the only consumer: the editorial
+     split and product photography are deliberately left untreated so garments
+     keep their true colour. The hero paints them on .aurex-hero::after rather
+     than on the media box, because that container carries a merchant opacity —
+     see the note on .aurex-hero::after.
+
+     --aurex-vignette keeps the centre clear so type stays readable and only
+     closes down toward the edges and corners.
+     --aurex-grain is a greyscale feTurbulence tile; stitchTiles makes it seam
+     free, and the alpha is baked into the SVG so it can be layered without a
+     separate opacity. */
+  --aurex-vignette: radial-gradient(
+    ellipse 78% 78% at 50% 50%,
+    rgb(0 0 0 / 0) 52%,
+    rgb(0 0 0 / 0.3) 80%,
+    rgb(0 0 0 / 0.62) 100%
+  );
+  --aurex-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.4'/%3E%3C/svg%3E");
+
   /* Tracking scale. The theme only exposes 3 discrete letter-spacing steps;
      the design needs finer control, so the scale is defined here. */
   --aurex-track-nav: 0.16em;
@@ -290,12 +310,21 @@ input[type='submit'] {
   z-index: -2;
 }
 
-/* Darkening layer so white type stays readable over any photograph. */
+/* Darkening layer so white type stays readable over any photograph.
+   The vintage grain and vignette are layered on here rather than inside
+   .aurex-hero__media on purpose: sections/aurex-hero.liquid sets
+   opacity:{{ section.settings.overlay_opacity }} on that container (55 in
+   templates/index.json), and a pseudo element inside it would be faded by the
+   same amount, washing the treatment out to a quarter of its strength.
+   ::after sits at z-index -1 — above the media at -2, below .aurex-hero__inner
+   — so the treatment never intercepts the CTA.
+   Layer order: first background-image paints on top. */
 .aurex-hero::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
+  background-image: var(--aurex-grain), var(--aurex-vignette);
   background-color: rgb(0 0 0 / 0.55);
 }
 
@@ -375,6 +404,15 @@ input[type='submit'] {
 [class*='top_selling_label'] em {
   font-family: var(--aurex-brush) !important;
   font-style: normal !important;
+}
+
+/* Warm, slightly faded print response on the hero photograph only. The
+   editorial split is deliberately left untreated so its image stays clean and
+   product photography is never desaturated.
+   `filter` establishes a containing block, so it is kept on the <img> only,
+   never on an ancestor that holds absolutely positioned children. */
+.aurex-hero__media img {
+  filter: saturate(0.88) contrast(1.05) sepia(0.07);
 }
 
 /* Flush to the viewport edges: no page gutter, columns touching. */
