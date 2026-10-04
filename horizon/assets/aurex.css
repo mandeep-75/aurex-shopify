@@ -579,13 +579,38 @@ slideshow-slide[aria-hidden='false'] {
   margin: 0 !important;
 }
 
-/* Quick add button — always visible, never a hover reveal.
+/* Quick add button — always visible, always expanded, never a hover reveal.
    The previous rule here targeted `.quick-add-button` and `.card__action`.
    Neither class is emitted by Horizon (it renders `.quick-add__button`), so
    the rule was dead and the button shipped unstyled. Horizon also gates it
    with `button.quick-add__button { opacity: 0 }` plus
    `product-card:is(:hover, :focus-within) .quick-add__button { opacity: 1 }`,
-   which put a control on top of the photo only on hover. Pinned open here. */
+   which put a control on top of the photo only on hover. Pinned open here.
+
+   Width is the second half of that same reveal, and it was still missing.
+   Vendor collapses the button to `width: var(--button-size-md)` with
+   `overflow: hidden`, then expands to `max-content` only on
+   `:hover, :focus-visible` above 750px. The choose button's markup is an icon
+   span followed by the label text, so at rest the 36px box showed the icon
+   and clipped "Choose options" mid-word — the label only became readable once
+   the pointer was already on the control. Fixing opacity alone left that
+   clipping in place.
+
+   Held open at rest, so the button reads as a labelled control before it is
+   interacted with. Vendor's hover rule then resolves to the same value and
+   becomes a no-op, which keeps the existing hover transition intact.
+
+   gap and padding-inline are set because vendor ships `gap: 0` and
+   `padding: 0`, so even fully expanded the label butted straight against the
+   icon and against the button's own edge. Both need !important: they are
+   equal-specificity declarations in a later-loading stylesheet.
+
+   max-inline-size is relaxed from vendor's
+   `calc(100% - var(--quick-add-inset-inline-end))`. The button is absolutely
+   positioned from its inline-end inset, so it grows leftward and that cap is
+   not what was clipping the text — but on a two-up mobile grid a card can be
+   narrower than the expanded button, and the cap would reintroduce the
+   overflow:hidden clip this rule exists to remove. */
 .product-card .quick-add__button {
   border-radius: 0 !important;
   font-family: var(--aurex-sans);
@@ -595,6 +620,22 @@ slideshow-slide[aria-hidden='false'] {
   background: var(--aurex-white);
   color: var(--aurex-black);
   opacity: 1 !important;
+  width: max-content !important;
+  max-inline-size: calc(100% - var(--aurex-space-sm)) !important;
+  gap: var(--aurex-space-xs) !important;
+  padding-inline: var(--aurex-space-sm) !important;
+}
+
+/* The added/checkmark state is icon-only by design — vendor collapses it and
+   makes the text transparent so only the burst shows. That intent is kept, so
+   the collapse is re-asserted here against the always-expanded rule above.
+   Without this the button would stay wide and hold an invisible label after
+   the icon had swapped. */
+.product-card .quick-add__button[data-added='true'] {
+  width: var(--button-size-md) !important;
+  max-inline-size: none !important;
+  padding-inline: 0 !important;
+  gap: 0 !important;
 }
 
 .product-card .quick-add__button:disabled {
