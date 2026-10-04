@@ -27,6 +27,16 @@
   --aurex-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --aurex-brush: 'Permanent Marker', var(--font-heading--family);
 
+  /* Nav face — header and footer only. Inter Tight is a tight, refined
+     grotesque that reads quiet-luxury at wide tracking, where Space Grotesk's
+     geometric quirks read tech-startup. It shares a family with --aurex-body
+     but separates by role: nav is 500 / uppercase / wide tracking, body is
+     300 / sentence case. Space Grotesk stays on buttons, badges and eyebrows
+     so the system keeps a second voice. Weight is capped at 500 because that
+     is the top of the Inter Tight variable axis declared in
+     snippets/aurex-brand.liquid. */
+  --aurex-nav: 'Inter Tight', var(--font-body--family);
+
   /* Palette — pure black stage, white type, one muted grey for secondary */
   --aurex-black: #000000;
   --aurex-white: #ffffff;
@@ -38,6 +48,7 @@
   /* Tracking scale. The theme only exposes 3 discrete letter-spacing steps;
      the design needs finer control, so the scale is defined here. */
   --aurex-track-nav: 0.16em;
+  --aurex-track-nav-wide: 0.18em;
   --aurex-track-label: 0.2em;
   --aurex-track-display: 0.06em;
   --aurex-track-body: 0.02em;
@@ -180,18 +191,21 @@ input[type='submit'] {
   color: var(--aurex-white) !important;
 }
 
-/* Secondary / outline. */
+/* Secondary / outline.
+   `.button-text` is NOT a variant of this group. In Horizon it is an inner
+   label span — see the checkout button in snippets/cart-summary.liquid and the
+   empty-cart button in snippets/cart-products.liquid — so styling it here
+   forced white text onto the label of a white-filled button and the label only
+   became readable on hover. */
 .button--secondary,
-.button-secondary,
-.button-text {
+.button-secondary {
   background: transparent !important;
   color: var(--aurex-white) !important;
   border: 1px solid var(--aurex-hairline-strong) !important;
 }
 
 .button--secondary:hover,
-.button-secondary:hover,
-.button-text:hover {
+.button-secondary:hover {
   background: var(--aurex-white) !important;
   color: var(--aurex-black) !important;
 }
@@ -231,17 +245,18 @@ input[type='submit'] {
 #header-group summary,
 #header-group .header-search,
 #header-group .header-localization {
-  font-family: var(--aurex-sans);
+  font-family: var(--aurex-nav);
   font-size: 0.6875rem !important;
-  font-weight: 400 !important;
-  letter-spacing: var(--aurex-track-nav);
+  font-weight: 500 !important;
+  letter-spacing: var(--aurex-track-nav-wide);
   text-transform: uppercase;
 }
 
 /* Brand wordmark in the nav. When the merchant uploads no logo we render a
-   text lockup instead of an empty image box. */
+   text lockup instead of an empty image box. Shares --aurex-nav with the nav
+   items so the lockup and the menu read as one typesetting system. */
 .aurex-wordmark {
-  font-family: var(--aurex-sans);
+  font-family: var(--aurex-nav);
   font-weight: 500;
   font-size: 0.9375rem;
   letter-spacing: 0.42em;
@@ -337,6 +352,31 @@ input[type='submit'] {
    7. Product grid — dense, edge-to-edge, image-dominant
    -------------------------------------------------------------------------- */
 
+/* "Top selling" — the product-list section heading, block key top_selling_label
+   in templates/index.json.
+
+   Selector note: snippets/text.liquid emits text-block--{{ block.id }}, but
+   Shopify namespaces block ids per section instance, and this section has no
+   explicit "id" in index.json — so the real class renders as
+   text-block--Aa3BYdloyTEc2eld3N__top_selling_label. Matching the bare key
+   would silently never match, and the wrapper carries no id or editor
+   attribute to target instead. The substring match keys off the stable part:
+   the JSON block key. Verified against the rendered homepage.
+   Size is deliberately NOT set here: the merchant's font_size setting (3.5rem)
+   arrives as the --font-size custom property inline, so the theme editor stays
+   authoritative. The family has to come from here because the block's `font`
+   select only offers the four theme font variables — none of which are the
+   self-hosted brush face. !important because this file loads before Horizon's
+   compiled styles.css.
+   The <em> in the authored richtext is neutralised because Permanent Marker
+   ships no italic and a synthesised oblique renders as a broken slant. */
+[class*='top_selling_label'],
+[class*='top_selling_label'] p,
+[class*='top_selling_label'] em {
+  font-family: var(--aurex-brush) !important;
+  font-style: normal !important;
+}
+
 /* Flush to the viewport edges: no page gutter, columns touching. */
 .collection-wrapper--grid-full-width {
   padding-inline: 0 !important;
@@ -404,14 +444,55 @@ input[type='submit'] {
   height: 100%;
   object-fit: cover;
   object-position: center top;
-  transition: transform var(--aurex-dur) var(--aurex-ease);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .product-card:hover .product-media img,
-  .product-card:focus-within .product-media img {
-    transform: scale(1.04);
-  }
+/* Product images are static. The photo is the same at rest and under the
+   pointer — no zoom, no crossfade, no hover-gated reveal.
+
+   Horizon crossfades a second image over the first on card hover via
+   --resource-card-secondary-image-opacity (default 0, set to 1 on
+   .resource-card:hover), and it gates slideshow slides behind
+   `content-visibility`, only forcing them visible while the pointer is over
+   the slideshow. Both made a product photo read as an empty plate until you
+   hovered it. Pin both to the resting state here.
+
+   `.resource-card` styles collection/article cards; product cards go through
+   `.card-gallery`. Both are covered so no listing surface reintroduces the
+   effect. !important is required: aurex.css loads before Horizon's compiled
+   styles.css, so equal-specificity vendor rules would otherwise win. */
+.resource-card,
+.resource-card:has(.resource-card__image--secondary):hover,
+.resource-card:has(.resource-card__image--secondary):focus {
+  --resource-card-secondary-image-opacity: 0 !important;
+  --resource-card-primary-image-opacity: 1 !important;
+}
+
+/* The active slide is always painted, never deferred until hover. Inactive
+   slides keep vendor's content-visibility so a long carousel still skips
+   off-screen media. */
+slideshow-slide[aria-hidden='false'] {
+  content-visibility: visible !important;
+}
+
+/* Quick Add product preview — always fully painted.
+   Above 750px, quick-add-modal-styles turns .product-information__media into
+   a sticky `overflow-y: auto` pane with media-gallery absolutely positioned
+   at inset: 0, and separately defers inactive slides with
+   `content-visibility: auto`. Each nth-child slide also runs `fadeSlideIn`
+   (from { opacity: 0 }) with fill-mode `both`, so a slide the browser treats
+   as off-screen never starts its animation and the fill holds it at opacity 0
+   — the size-and-preview panel came up blank and only resolved once the
+   pointer forced content-visibility: visible. Below 750px that pane is not a
+   scroll container, which is why it only ever read as a desktop fault.
+   Both the deferral and the animation are pinned out. */
+.quick-add-modal__content slideshow-slide:not([aria-hidden='false']) {
+  content-visibility: visible !important;
+}
+
+.quick-add-modal__content .product-information__media slideshow-slide {
+  content-visibility: visible !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 /* Product info: compact, tracked, left aligned, on black. */
@@ -455,9 +536,14 @@ input[type='submit'] {
   color: inherit;
 }
 
-/* Quick add / view buttons stay out of the way until hover. */
-.product-card .quick-add-button,
-.product-card .card__action {
+/* Quick add button — always visible, never a hover reveal.
+   The previous rule here targeted `.quick-add-button` and `.card__action`.
+   Neither class is emitted by Horizon (it renders `.quick-add__button`), so
+   the rule was dead and the button shipped unstyled. Horizon also gates it
+   with `button.quick-add__button { opacity: 0 }` plus
+   `product-card:is(:hover, :focus-within) .quick-add__button { opacity: 1 }`,
+   which put a control on top of the photo only on hover. Pinned open here. */
+.product-card .quick-add__button {
   border-radius: 0 !important;
   font-family: var(--aurex-sans);
   font-size: 0.625rem;
@@ -465,6 +551,11 @@ input[type='submit'] {
   text-transform: uppercase;
   background: var(--aurex-white);
   color: var(--aurex-black);
+  opacity: 1 !important;
+}
+
+.product-card .quick-add__button:disabled {
+  opacity: 0.35 !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -793,10 +884,10 @@ input[type='checkbox'] {
 .footer-content .menu__heading__default,
 .footer-content .menu__heading__accordion,
 .footer-utilities__text {
-  font-family: var(--aurex-sans);
+  font-family: var(--aurex-nav);
   font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: var(--aurex-track-label);
+  font-weight: 500 !important;
+  letter-spacing: var(--aurex-track-nav-wide);
   text-transform: uppercase;
   color: var(--aurex-white);
   margin: 0 0 1.5rem;
@@ -805,10 +896,10 @@ input[type='checkbox'] {
 .footer-content .menu__item a,
 .footer-utilities__text a,
 .footer-utilities__text {
-  font-family: var(--aurex-sans);
+  font-family: var(--aurex-nav);
   font-size: 0.6875rem;
   font-weight: 400;
-  letter-spacing: var(--aurex-track-nav);
+  letter-spacing: var(--aurex-track-nav-wide);
   text-transform: uppercase;
   color: var(--aurex-muted);
   text-decoration: none;

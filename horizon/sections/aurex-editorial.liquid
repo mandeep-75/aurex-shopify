@@ -54,9 +54,30 @@
           loading: 'lazy',
           alt: section.settings.image.alt | default: section.settings.heading
       }}
+    {%- else -%}
+      {%- comment -%}
+        Placeholder plate, shown only while no photograph is selected, so the
+        media half is never an empty black rectangle beside centred copy.
+        `aria-hidden` because it stands in for a photo that does not exist yet.
+        Delete this branch once real art is in place.
+      {%- endcomment -%}
+      <div class="aurex-editorial__placeholder" aria-hidden="true"></div>
     {%- endif -%}
   </div>
 </div>
+
+<style>
+  /* Referenced from the .liquid file, not from aurex.css, so the asset_url is
+     guaranteed to render. */
+  #shopify-section-{{ section.id }} .aurex-editorial__placeholder {
+    position: absolute;
+    inset: 0;
+    background-color: #0a0a0a;
+    background-image: url('{{ 'aurex-editorial-placeholder.svg' | asset_url }}');
+    background-size: cover;
+    background-position: center;
+  }
+</style>
 
 {% schema %}
 {

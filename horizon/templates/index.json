@@ -21,12 +21,10 @@
         "subheading": "Autumn / Winter 26",
         "cta_label": "Shop now",
         "cta_link": "shopify://collections/all"
-      },
-      "blocks": {}
+      }
     },
     "top_selling": {
       "type": "product-list",
-      "name": "t:names.product_list",
       "blocks": {
         "static-header": {
           "type": "_product-list-content",
@@ -70,19 +68,19 @@
                 "alignment": "left",
                 "type_preset": "custom",
                 "font": "var(--font-heading--family)",
-                "font_size": "0.75rem",
+                "font_size": "3.5rem",
                 "line_height": "normal",
                 "letter_spacing": "loose",
                 "case": "uppercase",
                 "wrap": "pretty",
+                "text_color": "#ffffff",
                 "background": false,
                 "background_color": "#00000000",
                 "corner_radius": 0,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
-                "padding-inline-end": 0,
-                "text_color": "#ffffff"
+                "padding-inline-end": 0
               },
               "blocks": {}
             },
@@ -91,7 +89,6 @@
               "name": "t:names.product_list_button",
               "settings": {
                 "label": "View all",
-                "link": "shopify://collections/all",
                 "open_in_new_tab": false,
                 "style_class": "button-unstyled",
                 "width": "fit-content",
@@ -193,7 +190,7 @@
           ]
         }
       },
-      "block_order": [],
+      "name": "t:names.product_list",
       "settings": {
         "collection": "all",
         "layout_type": "grid",
@@ -225,8 +222,7 @@
         "body": "<p>Designed in styles and tones that endure the passing of time and the passing of fickle trends.</p><p>Built for longevity and rooted in practicality, these pieces accompany you through every journey — whether close to home or around the world.</p>",
         "cta_label": "Shop the collection",
         "cta_link": "shopify://collections/all"
-      },
-      "blocks": {}
+      }
     },
     "aurex_newsletter": {
       "type": "aurex-newsletter",
@@ -237,8 +233,7 @@
         "submit_label": "Subscribe",
         "note": "Studio drops, restocks and nothing else.",
         "success_message": "Thank you. You are on the list."
-      },
-      "blocks": {}
+      }
     }
   },
   "order": [

@@ -1,6 +1,7 @@
 qa/venv/
 qa/shots/
 qa/.auth/
+remote-snapshot/
 *.png
 .DS_Store
 __pycache__/
